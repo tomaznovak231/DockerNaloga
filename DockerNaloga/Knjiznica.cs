@@ -276,4 +276,62 @@ public static class Knjiznica
 
         return (true, "Rok izposoje je podaljšan za 14 dni.");
     }
+
+        // IZPOSOJA KNJIGE
+    public static (bool Uspeh, string Sporocilo) IzposodiKnjigo(int uporabnikId, int knjigaId)
+    {
+        using var povezava = Odpri();
+        using var transakcija = povezava.BeginTransaction();
+
+        int kosovIzposoja;
+
+        using (var preveri = new SqliteCommand(
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k", povezava, transakcija))
+        {
+            preveri.Parameters.AddWithValue("@k", knjigaId);
+            var rezultat = preveri.ExecuteScalar();
+
+            if (rezultat == null)
+            {
+                transakcija.Rollback();
+                return (false, "Knjiga ne obstaja.");
+            }
+
+            kosovIzposoja = Convert.ToInt32(rezultat);
+        }
+
+        if (kosovIzposoja < 1)
+        {
+            transakcija.Rollback();
+            return (false, "Knjiga trenutno ni na voljo za izposojo.");
+        }
+
+        using (var zmanjsaj = new SqliteCommand(
+            @"UPDATE Knjiga
+              SET KosovIzposoja = KosovIzposoja - 1
+              WHERE Id = @k AND KosovIzposoja >= 1", povezava, transakcija))
+        {
+            zmanjsaj.Parameters.AddWithValue("@k", knjigaId);
+
+            if (zmanjsaj.ExecuteNonQuery() == 0)
+            {
+                transakcija.Rollback();
+                return (false, "Knjiga trenutno ni na voljo za izposojo.");
+            }
+        }
+
+        using (var vstavi = new SqliteCommand(
+            @"INSERT INTO Izposoja (UporabnikId, KnjigaId, DatumIzposoje, Rok)
+              VALUES (@u, @k, date('now','localtime'), date('now','localtime','+14 days'))",
+            povezava, transakcija))
+        {
+            vstavi.Parameters.AddWithValue("@u", uporabnikId);
+            vstavi.Parameters.AddWithValue("@k", knjigaId);
+            vstavi.ExecuteNonQuery();
+        }
+
+        transakcija.Commit();
+
+        return (true, "Knjiga je izposojena. Rok vračila je čez 14 dni.");
+    }
 }

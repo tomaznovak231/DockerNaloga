@@ -116,6 +116,18 @@ public class KnjiznicaTests
         return Convert.ToInt32(ukaz.ExecuteScalar());
     }
 
+        private void NastaviKosovIzposoja(int kolicina)
+    {
+        using var povezava = new SqliteConnection(Povezava);
+        povezava.Open();
+
+        using var ukaz = new SqliteCommand(
+            "UPDATE Knjiga SET KosovIzposoja = @k WHERE Id = @id", povezava);
+        ukaz.Parameters.AddWithValue("@k", kolicina);
+        ukaz.Parameters.AddWithValue("@id", _knjigaId);
+        ukaz.ExecuteNonQuery();
+    }
+
     [TestMethod]
     public void PregledIzposoj_VrneIzposojeUporabnika()
     {
@@ -297,5 +309,50 @@ public class KnjiznicaTests
         Assert.AreEqual(
             "Izposoja ne obstaja.",
             rezultat.Sporocilo);
+    }
+
+        [TestMethod]
+    public void IzposodiKnjigo_Uspeh()
+    {
+        NastaviKosovIzposoja(2);
+
+        var rezultat = Knjiznica.IzposodiKnjigo(_uporabnikId, _knjigaId);
+
+        Assert.IsTrue(rezultat.Uspeh);
+        Assert.AreEqual("Knjiga je izposojena. Rok vračila je čez 14 dni.", rezultat.Sporocilo);
+
+        using var povezava = new SqliteConnection(Povezava);
+        povezava.Open();
+
+        using var ukaz = new SqliteCommand(
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k", povezava);
+        ukaz.Parameters.AddWithValue("@k", _knjigaId);
+        Assert.AreEqual(1, Convert.ToInt32(ukaz.ExecuteScalar()));
+
+        using var preveriIzposojo = new SqliteCommand(
+            "SELECT COUNT(*) FROM Izposoja WHERE UporabnikId = @u AND KnjigaId = @k", povezava);
+        preveriIzposojo.Parameters.AddWithValue("@u", _uporabnikId);
+        preveriIzposojo.Parameters.AddWithValue("@k", _knjigaId);
+        Assert.AreEqual(1, Convert.ToInt32(preveriIzposojo.ExecuteScalar()));
+    }
+
+    [TestMethod]
+    public void IzposodiKnjigo_NiNaVoljo()
+    {
+        NastaviKosovIzposoja(0);
+
+        var rezultat = Knjiznica.IzposodiKnjigo(_uporabnikId, _knjigaId);
+
+        Assert.IsFalse(rezultat.Uspeh);
+        Assert.AreEqual("Knjiga trenutno ni na voljo za izposojo.", rezultat.Sporocilo);
+    }
+
+    [TestMethod]
+    public void IzposodiKnjigo_KnjigaNeObstaja()
+    {
+        var rezultat = Knjiznica.IzposodiKnjigo(_uporabnikId, -1);
+
+        Assert.IsFalse(rezultat.Uspeh);
+        Assert.AreEqual("Knjiga ne obstaja.", rezultat.Sporocilo);
     }
 }

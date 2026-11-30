@@ -275,4 +275,69 @@ private static object? Skalar(string sql, params object[] p)
         Assert.IsFalse(r.uspeh);
         Assert.AreEqual("Knjiga ne obstaja.", r.sporocilo);
     }
+
+        // ----- DodajKnjigo -----
+    [TestMethod]
+    public void Test_DodajKnjigo_ManjkajocNaslov()
+    {
+        var r = Kosarica.DodajKnjigo(NovUporabnik("zaposleni"), "", "Avtor", null, null, null, 10m, null, 1, 1);
+        Assert.IsFalse(r.uspeh);
+        Assert.AreEqual("Naslov in avtor sta obvezna.", r.sporocilo);
+    }
+
+    [TestMethod]
+    public void Test_DodajKnjigo_NegativnaCena()
+    {
+        var r = Kosarica.DodajKnjigo(NovUporabnik("zaposleni"), "Naslov", "Avtor", null, null, null, -5m, null, 1, 1);
+        Assert.IsFalse(r.uspeh);
+        Assert.AreEqual("Cena ne sme biti negativna.", r.sporocilo);
+    }
+
+    [TestMethod]
+    public void Test_DodajKnjigo_NegativnaZaloga()
+    {
+        var r = Kosarica.DodajKnjigo(NovUporabnik("zaposleni"), "Naslov", "Avtor", null, null, null, 10m, null, -1, 0);
+        Assert.IsFalse(r.uspeh);
+        Assert.AreEqual("Zaloga ne sme biti negativna.", r.sporocilo);
+    }
+
+    [TestMethod]
+    public void Test_DodajKnjigo_Uspeh()
+    {
+        var dodal = NovUporabnik("zaposleni");
+        var r = Kosarica.DodajKnjigo(dodal, "Nova knjiga", "Nov avtor", "Drama", 2023, "Opis", 12.5m, "slika.jpg", 3, 2);
+
+        Assert.IsTrue(r.uspeh);
+        Assert.AreEqual("Knjiga je dodana.", r.sporocilo);
+        Assert.IsNotNull(r.knjigaId);
+        Assert.AreEqual(3, Zaloga(r.knjigaId!.Value));
+    }
+
+    // ----- IskanjeKnjig -----
+    [TestMethod]
+    public void Test_IskanjeKnjig_NajdePoNaslovu()
+    {
+        Izvedi("INSERT INTO Knjiga (Naslov, Avtor, Cena, Kosov) VALUES ('Unikatni naslov za iskanje','X', 5, 1)");
+
+        var rezultat = Kosarica.IskanjeKnjig("Unikatni naslov");
+
+        Assert.AreEqual(1, rezultat.Count);
+    }
+
+    [TestMethod]
+    public void Test_IskanjeKnjig_NajdePoAvtorju()
+    {
+        Izvedi("INSERT INTO Knjiga (Naslov, Avtor, Cena, Kosov) VALUES ('Naslov','Unikatni Avtor Iskanje', 5, 1)");
+
+        var rezultat = Kosarica.IskanjeKnjig("Unikatni Avtor Iskanje");
+
+        Assert.AreEqual(1, rezultat.Count);
+    }
+
+    [TestMethod]
+    public void Test_IskanjeKnjig_BrezRezultatov()
+    {
+        var rezultat = Kosarica.IskanjeKnjig("NeobstojecaKnjigaXYZ123");
+        Assert.AreEqual(0, rezultat.Count);
+    }
 }
