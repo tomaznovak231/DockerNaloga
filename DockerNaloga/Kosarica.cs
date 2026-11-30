@@ -62,6 +62,8 @@ public static class Kosarica
                 FOREIGN KEY (KnjigaId) REFERENCES Knjiga(Id)
             );";
         cmd.ExecuteNonQuery();
+
+        DodajStolpecCeManjka(c, "Knjiga", "KosovIzposoja", "INTEGER NOT NULL DEFAULT 0");
     }
 
     private static int? NajdiKosarico(SqliteConnection c, SqliteTransaction? tx, int uid)
@@ -302,5 +304,100 @@ public static class Kosarica
         return del.ExecuteNonQuery() > 0
             ? (true, "Knjiga izbrisana.")
             : (false, "Knjiga ne obstaja.");
+    }
+
+    private static void DodajStolpecCeManjka(SqliteConnection c, string tabela, string stolpec, string definicija)
+    {
+        using var preveri = new SqliteCommand($"PRAGMA table_info({tabela});", c);
+        using var r = preveri.ExecuteReader();
+        bool obstaja = false;
+        while (r.Read())
+        {
+            if (string.Equals(r.GetString(1), stolpec, StringComparison.OrdinalIgnoreCase))
+            {
+                obstaja = true;
+                break;
+            }
+        }
+        r.Close();
+
+        if (!obstaja)
+        {
+            using var alter = new SqliteCommand($"ALTER TABLE {tabela} ADD COLUMN {stolpec} {definicija};", c);
+            alter.ExecuteNonQuery();
+        }
+    }
+
+    public static (bool uspeh, string sporocilo, int? knjigaId) DodajKnjigo(
+        int dodalUporabnikId, string naslov, string avtor, string? zanr, int? leto,
+        string? opis, decimal cena, string? slika, int kosovNakup, int kosovIzposoja)
+    {
+        if (string.IsNullOrWhiteSpace(naslov) || string.IsNullOrWhiteSpace(avtor))
+            return (false, "Naslov in avtor sta obvezna.", null);
+        if (cena < 0) return (false, "Cena ne sme biti negativna.", null);
+        if (kosovNakup < 0 || kosovIzposoja < 0) return (false, "Zaloga ne sme biti negativna.", null);
+
+        using var c = Odpri();
+        using var cmd = new SqliteCommand(
+            @"INSERT INTO Knjiga (Naslov, Avtor, Zanr, Leto, Opis, Cena, Slika, Kosov, KosovIzposoja, DodalUporabnikId)
+              VALUES (@naslov, @avtor, @zanr, @leto, @opis, @cena, @slika, @kosovNakup, @kosovIzposoja, @dodal)", c);
+
+        cmd.Parameters.AddWithValue("@naslov", naslov.Trim());
+        cmd.Parameters.AddWithValue("@avtor", avtor.Trim());
+        cmd.Parameters.AddWithValue("@zanr", (object?)zanr ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@leto", (object?)leto ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@opis", (object?)opis ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@cena", cena);
+        cmd.Parameters.AddWithValue("@slika", (object?)slika ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@kosovNakup", kosovNakup);
+        cmd.Parameters.AddWithValue("@kosovIzposoja", kosovIzposoja);
+        cmd.Parameters.AddWithValue("@dodal", dodalUporabnikId);
+
+        cmd.ExecuteNonQuery();
+
+        using var idCmd = new SqliteCommand("SELECT last_insert_rowid();", c);
+        var knjigaId = Convert.ToInt32(idCmd.ExecuteScalar());
+
+        return (true, "Knjiga je dodana.", knjigaId);
+    }
+
+    public static List<object> IskanjeKnjig(string poizvedba)
+    {
+        var rezultati = new List<object>();
+        var iskalniNiz = $"%{poizvedba.Trim()}%";
+
+        using var c = Odpri();
+        using var cmd = new SqliteCommand(
+            @"SELECT Id, Naslov, Avtor, Zanr, Leto, Opis, Cena, Slika, Kosov, KosovIzposoja
+              FROM Knjiga
+              WHERE Naslov LIKE @q OR Avtor LIKE @q OR Zanr LIKE @q
+              ORDER BY Naslov", c);
+        cmd.Parameters.AddWithValue("@q", iskalniNiz);
+
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            var kosovNakup = r.GetInt32(8);
+            var kosovIzposoja = r.GetInt32(9);
+
+            rezultati.Add(new
+            {
+                Id = r.GetInt32(0),
+                Naslov = r.GetString(1),
+                Avtor = r.GetString(2),
+                Zanr = r.IsDBNull(3) ? null : r.GetString(3),
+                Leto = r.IsDBNull(4) ? (int?)null : r.GetInt32(4),
+                Opis = r.IsDBNull(5) ? null : r.GetString(5),
+                Cena = r.GetDecimal(6),
+                Slika = r.IsDBNull(7) ? null : r.GetString(7),
+                KosovNakup = kosovNakup,
+                KosovIzposoja = kosovIzposoja,
+                NaZalogiNakup = kosovNakup > 0,
+                NaZalogiIzposoja = kosovIzposoja > 0,
+                Sporocilo = (kosovNakup == 0 && kosovIzposoja == 0) ? "Knjiga trenutno ni na zalogi." : null
+            });
+        }
+
+        return rezultati;
     }
 }

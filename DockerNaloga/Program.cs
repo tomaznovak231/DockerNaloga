@@ -19,6 +19,7 @@ Uporabnik.Povezava = builder.Configuration.GetConnectionString("Default")
     ?? throw new Exception("Manjka ConnectionStrings:Default");
 
 Uporabnik.Inicializiraj();
+Kosarica.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
@@ -271,6 +272,47 @@ app.MapPut("/izposoje/{izposojaId}/podaljsaj", (int izposojaId, HttpContext ctx)
         : Results.BadRequest(sporocilo);
 });
 
+// PREGLED PROFILA
+app.MapGet("/profil", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var u = Uporabnik.NajdiPoId(id.Value);
+    if (u == null) return Results.NotFound();
+
+    return Results.Ok(new { u.Id, u.Ime, u.Priimek, u.Email, u.Vloga, u.DatumRegistracije });
+});
+
+// VNOS KNJIGE: samo zaposleni
+app.MapPost("/knjige", (VnosKnjigeDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    if (!Kosarica.JeZaposleni(id.Value)) return Results.StatusCode(403);
+
+    var (uspeh, sporocilo, knjigaId) = Kosarica.DodajKnjigo(
+        id.Value, d.Naslov, d.Avtor, d.Zanr, d.Leto, d.Opis, d.Cena, d.Slika, d.KosovNakup, d.KosovIzposoja);
+
+    return uspeh ? Results.Ok(new { sporocilo, knjigaId }) : Results.BadRequest(sporocilo);
+});
+
+// ISKANJE KNJIG: eno iskalno polje, ujema naslov/avtor/žanr
+app.MapGet("/knjige/iskanje", (string? q) =>
+{
+    return Results.Ok(Kosarica.IskanjeKnjig(q ?? ""));
+});
+
+// IZPOSOJA KNJIGE: samoposlužna, stranka sama izbere
+app.MapPost("/knjige/{knjigaId}/izposoja", (int knjigaId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo) = Knjiznica.IzposodiKnjigo(id.Value, knjigaId);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
 app.Run();
 
 // DTO-ji so preprosti razredi za podatke, ki jih odjemalec pošlje v JSON telesu zahtevka.
@@ -281,3 +323,8 @@ record PonastavitevDto(string Email, string NovoGeslo);
 record BrisanjeDto(string Geslo);
 
 record DodajVKosaricoDto(int KnjigaId, int Kolicina = 1);
+
+record VnosKnjigeDto(
+    string Naslov, string Avtor, string? Zanr, int? Leto,
+    string? Opis, decimal Cena, string? Slika,
+    int KosovNakup = 0, int KosovIzposoja = 0);
