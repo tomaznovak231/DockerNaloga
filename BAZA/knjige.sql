@@ -1,689 +1,264 @@
-
-using Microsoft.Data.Sqlite;
-
-namespace DockerNaloga;
-
-public static class Knjiznica
-{
-    private static SqliteConnection Odpri()
-    {
-        var povezava = new SqliteConnection(Uporabnik.Povezava);
-        povezava.Open();
-        return povezava;
-    }
-
-    // PREGLED IZPOSOJ IN ZGODOVINA
-    public static List<object> PregledIzposoj(int uporabnikId)
-    {
-        var izposoje = new List<object>();
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT i.Id, i.KnjigaId, k.Naslov, k.Avtor,
-                     i.DatumIzposoje, i.Rok, i.DatumVrnitve, i.Podaljsano
-              FROM Izposoja i
-              JOIN Knjiga k ON k.Id = i.KnjigaId
-              WHERE i.UporabnikId = @u
-              ORDER BY i.DatumIzposoje DESC", povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
-        {
-            izposoje.Add(new
-            {
-                Id = bralnik.GetInt32(bralnik.GetOrdinal("Id")),
-                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId")),
-                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
-                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
-                DatumIzposoje = Convert.ToDateTime(bralnik["DatumIzposoje"]),
-                Rok = Convert.ToDateTime(bralnik["Rok"]),
-                DatumVrnitve = bralnik.IsDBNull(
-                    bralnik.GetOrdinal("DatumVrnitve"))
-                    ? (DateTime?)null
-                    : Convert.ToDateTime(bralnik["DatumVrnitve"]),
-                Podaljsano = Convert.ToBoolean(bralnik["Podaljsano"])
-            });
-        }
-
-        return izposoje;
-    }
-
-    // OPOMNIK O POTEKU ROKA
-    public static List<object> PregledObvestil(int uporabnikId)
-    {
-        var obvestila = new List<object>();
-
-        // Preverimo, ali ima uporabnik vklopljene opomnike o roku.
-        if (!JeObvestiloOmogoceno(uporabnikId, "rok"))
-        {
-            return obvestila;
-        }
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT i.Id, i.KnjigaId, k.Naslov, k.Avtor,
-                     i.Rok,
-                     CAST(
-                         julianday(date(i.Rok)) -
-                         julianday(date('now', 'localtime'))
-                         AS INTEGER
-                     ) AS DniDoRoka
-              FROM Izposoja i
-              JOIN Knjiga k ON k.Id = i.KnjigaId
-              WHERE i.UporabnikId = @u
-                AND i.DatumVrnitve IS NULL
-                AND date(i.Rok) <= date('now', 'localtime', '+3 days')
-              ORDER BY i.Rok ASC", povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
-        {
-            int dniDoRoka = Convert.ToInt32(bralnik["DniDoRoka"]);
-
-            obvestila.Add(new
-            {
-                IzposojaId = bralnik.GetInt32(bralnik.GetOrdinal("Id")),
-                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId")),
-                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
-                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
-                Rok = Convert.ToDateTime(bralnik["Rok"]),
-                DniDoRoka = dniDoRoka,
-                Sporocilo = dniDoRoka < 0
-                    ? "Rok za vračilo knjige je potekel."
-                    : dniDoRoka == 0
-                        ? "Rok za vračilo knjige je danes."
-                        : "Rok za vračilo knjige se bliža."
-            });
-        }
-
-        return obvestila;
-    }
-
-    // PREGLED SEZNAMA ŽELIM PREBRATI
-    public static List<object> PregledSeznama(int uporabnikId)
-    {
-        var seznam = new List<object>();
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT s.id_seznam, s.KnjigaId, k.Naslov, k.Avtor,
-                     k.Zanr, k.Leto, k.Cena
-              FROM Seznam s
-              JOIN Knjiga k ON k.Id = s.KnjigaId
-              WHERE s.UporabnikId = @u
-                AND s.Tip = 'zelim_prebrati'
-              ORDER BY s.id_seznam DESC", povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
-        {
-            seznam.Add(new
-            {
-                SeznamId = bralnik.GetInt32(
-                    bralnik.GetOrdinal("id_seznam")),
-                KnjigaId = bralnik.GetInt32(
-                    bralnik.GetOrdinal("KnjigaId")),
-                Naslov = bralnik.GetString(
-                    bralnik.GetOrdinal("Naslov")),
-                Avtor = bralnik.GetString(
-                    bralnik.GetOrdinal("Avtor")),
-                Zanr = bralnik.IsDBNull(
-                    bralnik.GetOrdinal("Zanr"))
-                    ? null
-                    : bralnik.GetString(bralnik.GetOrdinal("Zanr")),
-                Leto = bralnik.IsDBNull(
-                    bralnik.GetOrdinal("Leto"))
-                    ? (int?)null
-                    : Convert.ToInt32(bralnik["Leto"]),
-                Cena = Convert.ToDecimal(bralnik["Cena"])
-            });
-        }
-
-        return seznam;
-    }
-
-    // DODAJANJE KNJIGE NA SEZNAM
-    public static (bool Uspeh, string Sporocilo) DodajNaSeznam(
-        int uporabnikId, int knjigaId)
-    {
-        using var povezava = Odpri();
-
-        using (var preveriKnjigo = new SqliteCommand(
-            "SELECT COUNT(*) FROM Knjiga WHERE Id = @k", povezava))
-        {
-            preveriKnjigo.Parameters.AddWithValue("@k", knjigaId);
-
-            if (Convert.ToInt32(preveriKnjigo.ExecuteScalar()) == 0)
-            {
-                return (false, "Knjiga ne obstaja.");
-            }
-        }
-
-        using (var preveriSeznam = new SqliteCommand(
-            @"SELECT COUNT(*) FROM Seznam
-              WHERE UporabnikId = @u
-                AND KnjigaId = @k
-                AND Tip = 'zelim_prebrati'", povezava))
-        {
-            preveriSeznam.Parameters.AddWithValue("@u", uporabnikId);
-            preveriSeznam.Parameters.AddWithValue("@k", knjigaId);
-
-            if (Convert.ToInt32(preveriSeznam.ExecuteScalar()) > 0)
-            {
-                return (false, "Knjiga je že na seznamu.");
-            }
-        }
-
-        using var ukaz = new SqliteCommand(
-            @"INSERT INTO Seznam (UporabnikId, KnjigaId, Tip)
-              VALUES (@u, @k, 'zelim_prebrati')", povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-        ukaz.Parameters.AddWithValue("@k", knjigaId);
-
-        ukaz.ExecuteNonQuery();
-
-        return (true, "Knjiga je dodana na seznam.");
-    }
-
-    // ODSTRANJEVANJE KNJIGE S SEZNAMA
-    public static bool OdstraniIzSeznama(int uporabnikId, int seznamId)
-    {
-        using var povezava = Odpri();
-
-        using var ukaz = new SqliteCommand(
-            @"DELETE FROM Seznam
-              WHERE id_seznam = @s
-                AND UporabnikId = @u
-                AND Tip = 'zelim_prebrati'", povezava);
-
-        ukaz.Parameters.AddWithValue("@s", seznamId);
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-
-        return ukaz.ExecuteNonQuery() > 0;
-    }
-
-    // PODALJŠANJE ROKA IZPOSOJE
-    public static (bool Uspeh, string Sporocilo) PodaljsajRok(
-        int uporabnikId, int izposojaId)
-    {
-        using var povezava = Odpri();
-
-        DateTime? datumVrnitve;
-        DateTime rok;
-        bool podaljsano;
-
-        using (var preveri = new SqliteCommand(
-            @"SELECT DatumVrnitve, Rok, Podaljsano
-              FROM Izposoja
-              WHERE Id = @i AND UporabnikId = @u", povezava))
-        {
-            preveri.Parameters.AddWithValue("@i", izposojaId);
-            preveri.Parameters.AddWithValue("@u", uporabnikId);
-
-            using var bralnik = preveri.ExecuteReader();
-
-            if (!bralnik.Read())
-            {
-                return (false, "Izposoja ne obstaja.");
-            }
-
-            datumVrnitve = bralnik.IsDBNull(
-                bralnik.GetOrdinal("DatumVrnitve"))
-                ? null
-                : Convert.ToDateTime(bralnik["DatumVrnitve"]);
-
-            rok = Convert.ToDateTime(bralnik["Rok"]);
-            podaljsano = Convert.ToBoolean(bralnik["Podaljsano"]);
-        }
-
-        if (datumVrnitve != null)
-        {
-            return (false, "Izposoja je že zaključena.");
-        }
-
-        if (rok.Date < DateTime.Today)
-        {
-            return (false, "Rok za vračilo je že potekel.");
-        }
-
-        if (podaljsano)
-        {
-            return (false, "Rok izposoje je bil že podaljšan.");
-        }
-
-        using var ukaz = new SqliteCommand(
-            @"UPDATE Izposoja
-              SET Rok = date(Rok, '+14 days'),
-                  Podaljsano = 1
-              WHERE Id = @i
-                AND UporabnikId = @u
-                AND DatumVrnitve IS NULL
-                AND Podaljsano = 0
-                AND date(Rok) >= date('now', 'localtime')",
-            povezava);
-
-        ukaz.Parameters.AddWithValue("@i", izposojaId);
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-
-        if (ukaz.ExecuteNonQuery() == 0)
-        {
-            return (false, "Roka izposoje ni bilo mogoče podaljšati.");
-        }
-
-        return (true, "Rok izposoje je podaljšan za 14 dni.");
-    }
-
-    // IZPOSOJA KNJIGE
-    public static (bool Uspeh, string Sporocilo) IzposodiKnjigo(
-        int uporabnikId, int knjigaId)
-    {
-        using var povezava = Odpri();
-        using var transakcija = povezava.BeginTransaction();
-
-        int kosov;
-
-        using (var preveri = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
-            povezava, transakcija))
-        {
-            preveri.Parameters.AddWithValue("@k", knjigaId);
-            var rezultat = preveri.ExecuteScalar();
-
-            if (rezultat == null)
-            {
-                transakcija.Rollback();
-                return (false, "Knjiga ne obstaja.");
-            }
-
-            kosov = Convert.ToInt32(rezultat);
-        }
-
-        if (kosov < 1)
-        {
-            transakcija.Rollback();
-            return (false, "Knjiga trenutno ni na voljo za izposojo.");
-        }
-
-        using (var zmanjsaj = new SqliteCommand(
-            @"UPDATE Knjiga
-              SET Kosov = Kosov - 1
-              WHERE Id = @k AND Kosov >= 1",
-            povezava, transakcija))
-        {
-            zmanjsaj.Parameters.AddWithValue("@k", knjigaId);
-
-            if (zmanjsaj.ExecuteNonQuery() == 0)
-            {
-                transakcija.Rollback();
-                return (false, "Knjiga trenutno ni na voljo za izposojo.");
-            }
-        }
-
-        using (var vstavi = new SqliteCommand(
-            @"INSERT INTO Izposoja (UporabnikId, KnjigaId, DatumIzposoje, Rok)
-              VALUES (@u, @k, date('now','localtime'), date('now','localtime','+14 days'))",
-            povezava, transakcija))
-        {
-            vstavi.Parameters.AddWithValue("@u", uporabnikId);
-            vstavi.Parameters.AddWithValue("@k", knjigaId);
-            vstavi.ExecuteNonQuery();
-        }
-
-        transakcija.Commit();
-
-        return (true, "Knjiga je izposojena. Rok vračila je čez 14 dni.");
-    }
-
-    // VRAČILO KNJIGE
-    public static (bool Uspeh, string Sporocilo) VrniKnjigo(
-        int uporabnikId, int izposojaId)
-    {
-        using var povezava = Odpri();
-        using var transakcija = povezava.BeginTransaction();
-
-        int knjigaId;
-
-        using (var preveri = new SqliteCommand(
-            @"SELECT KnjigaId, DatumVrnitve
-              FROM Izposoja
-              WHERE Id = @i AND UporabnikId = @u",
-            povezava, transakcija))
-        {
-            preveri.Parameters.AddWithValue("@i", izposojaId);
-            preveri.Parameters.AddWithValue("@u", uporabnikId);
-
-            using var bralnik = preveri.ExecuteReader();
-
-            if (!bralnik.Read())
-            {
-                transakcija.Rollback();
-                return (false, "Izposoja ne obstaja.");
-            }
-
-            if (!bralnik.IsDBNull(bralnik.GetOrdinal("DatumVrnitve")))
-            {
-                transakcija.Rollback();
-                return (false, "Knjiga je že vrnjena.");
-            }
-
-            knjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId"));
-        }
-
-        using (var vrni = new SqliteCommand(
-            @"UPDATE Izposoja
-              SET DatumVrnitve = date('now', 'localtime')
-              WHERE Id = @i
-                AND UporabnikId = @u
-                AND DatumVrnitve IS NULL",
-            povezava, transakcija))
-        {
-            vrni.Parameters.AddWithValue("@i", izposojaId);
-            vrni.Parameters.AddWithValue("@u", uporabnikId);
-
-            if (vrni.ExecuteNonQuery() == 0)
-            {
-                transakcija.Rollback();
-                return (false, "Knjige ni bilo mogoče vrniti.");
-            }
-        }
-
-        using (var povecaj = new SqliteCommand(
-            @"UPDATE Knjiga
-              SET Kosov = Kosov + 1
-              WHERE Id = @k",
-            povezava, transakcija))
-        {
-            povecaj.Parameters.AddWithValue("@k", knjigaId);
-
-            if (povecaj.ExecuteNonQuery() == 0)
-            {
-                transakcija.Rollback();
-                return (false, "Knjige ni bilo mogoče vrniti.");
-            }
-        }
-
-        transakcija.Commit();
-
-        return (true, "Knjiga je uspešno vrnjena.");
-    }
-
-    // REZERVACIJA KNJIGE
-    public static (bool Uspeh, string Sporocilo) RezervirajKnjigo(
-        int uporabnikId, int knjigaId)
-    {
-        using var povezava = Odpri();
-
-        int kosov;
-
-        using (var preveriKnjigo = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k", povezava))
-        {
-            preveriKnjigo.Parameters.AddWithValue("@k", knjigaId);
-            var rezultat = preveriKnjigo.ExecuteScalar();
-
-            if (rezultat == null)
-            {
-                return (false, "Knjiga ne obstaja.");
-            }
-
-            kosov = Convert.ToInt32(rezultat);
-        }
-
-        if (kosov > 0)
-        {
-            return (false, "Knjiga je trenutno na voljo in je ni treba rezervirati.");
-        }
-
-        using (var preveriRezervacijo = new SqliteCommand(
-            @"SELECT COUNT(*) FROM Rezervacija
-              WHERE UporabnikId = @u
-                AND KnjigaId = @k
-                AND Status = 'aktivna'",
-            povezava))
-        {
-            preveriRezervacijo.Parameters.AddWithValue("@u", uporabnikId);
-            preveriRezervacijo.Parameters.AddWithValue("@k", knjigaId);
-
-            if (Convert.ToInt32(preveriRezervacijo.ExecuteScalar()) > 0)
-            {
-                return (false, "Za to knjigo že imate aktivno rezervacijo.");
-            }
-        }
-
-        using var ukaz = new SqliteCommand(
-            @"INSERT INTO Rezervacija (UporabnikId, KnjigaId, Status)
-              VALUES (@u, @k, 'aktivna')", povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-        ukaz.Parameters.AddWithValue("@k", knjigaId);
-
-        ukaz.ExecuteNonQuery();
-
-        return (true, "Rezervacija knjige je uspešno oddana.");
-    }
-
-    // PREGLED REZERVACIJ
-    public static List<object> PregledRezervacij(int uporabnikId)
-    {
-        var rezervacije = new List<object>();
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT r.Id, r.KnjigaId, k.Naslov, k.Avtor,
-                     r.Datum, r.Status
-              FROM Rezervacija r
-              JOIN Knjiga k ON k.Id = r.KnjigaId
-              WHERE r.UporabnikId = @u
-              ORDER BY r.Datum DESC",
-            povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
-        {
-            rezervacije.Add(new
-            {
-                Id = bralnik.GetInt32(bralnik.GetOrdinal("Id")),
-                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId")),
-                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
-                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
-                Datum = Convert.ToDateTime(bralnik["Datum"]),
-                Status = bralnik.GetString(bralnik.GetOrdinal("Status"))
-            });
-        }
-
-        return rezervacije;
-    }
-
-    // PREGLED NASTAVITEV OBVESTIL
-    public static object PregledNastavitevObvestil(int uporabnikId)
-    {
-        using var povezava = Odpri();
-
-        using (var preveri = new SqliteCommand(
-            @"SELECT OpomnikRoka, Priporocila, Rezervacije
-              FROM NastavitveObvestil
-              WHERE UporabnikId = @u
-              LIMIT 1",
-            povezava))
-        {
-            preveri.Parameters.AddWithValue("@u", uporabnikId);
-
-            using var bralnik = preveri.ExecuteReader();
-
-            if (bralnik.Read())
-            {
-                return new
-                {
-                    OpomnikRoka = Convert.ToBoolean(bralnik["OpomnikRoka"]),
-                    Priporocila = Convert.ToBoolean(bralnik["Priporocila"]),
-                    Rezervacije = Convert.ToBoolean(bralnik["Rezervacije"])
-                };
-            }
-        }
-
-        // Če uporabnik še nima nastavitev, ustvarimo privzete nastavitve.
-        using var vstavi = new SqliteCommand(
-            @"INSERT INTO NastavitveObvestil
-                (UporabnikId, OpomnikRoka, Priporocila, Rezervacije)
-              VALUES (@u, 1, 1, 1)",
-            povezava);
-
-        vstavi.Parameters.AddWithValue("@u", uporabnikId);
-        vstavi.ExecuteNonQuery();
-
-        return new
-        {
-            OpomnikRoka = true,
-            Priporocila = true,
-            Rezervacije = true
-        };
-    }
-
-    // SHRANJEVANJE NASTAVITEV OBVESTIL
-    public static (bool Uspeh, string Sporocilo) ShraniNastavitveObvestil(
-        int uporabnikId, bool opomnikRoka, bool priporocila, bool rezervacije)
-    {
-        using var povezava = Odpri();
-
-        int? nastavitevId = null;
-
-        using (var preveri = new SqliteCommand(
-            @"SELECT id_obvestilo
-              FROM NastavitveObvestil
-              WHERE UporabnikId = @u
-              LIMIT 1",
-            povezava))
-        {
-            preveri.Parameters.AddWithValue("@u", uporabnikId);
-            var rezultat = preveri.ExecuteScalar();
-
-            if (rezultat != null)
-            {
-                nastavitevId = Convert.ToInt32(rezultat);
-            }
-        }
-
-        if (nastavitevId != null)
-        {
-            using var ukaz = new SqliteCommand(
-                @"UPDATE NastavitveObvestil
-                  SET OpomnikRoka = @o,
-                      Priporocila = @p,
-                      Rezervacije = @r
-                  WHERE id_obvestilo = @i",
-                povezava);
-
-            ukaz.Parameters.AddWithValue("@o", opomnikRoka ? 1 : 0);
-            ukaz.Parameters.AddWithValue("@p", priporocila ? 1 : 0);
-            ukaz.Parameters.AddWithValue("@r", rezervacije ? 1 : 0);
-            ukaz.Parameters.AddWithValue("@i", nastavitevId.Value);
-
-            ukaz.ExecuteNonQuery();
-        }
-        else
-        {
-            using var ukaz = new SqliteCommand(
-                @"INSERT INTO NastavitveObvestil
-                    (UporabnikId, OpomnikRoka, Priporocila, Rezervacije)
-                  VALUES (@u, @o, @p, @r)",
-                povezava);
-
-            ukaz.Parameters.AddWithValue("@u", uporabnikId);
-            ukaz.Parameters.AddWithValue("@o", opomnikRoka ? 1 : 0);
-            ukaz.Parameters.AddWithValue("@p", priporocila ? 1 : 0);
-            ukaz.Parameters.AddWithValue("@r", rezervacije ? 1 : 0);
-
-            ukaz.ExecuteNonQuery();
-        }
-
-        return (true, "Nastavitve obvestil so shranjene.");
-    }
-
-    // PREVERJANJE, ALI JE DOLOČENA VRSTA OBVESTILA VKLOPLJENA
-    public static bool JeObvestiloOmogoceno(int uporabnikId, string vrsta)
-    {
-        using var povezava = Odpri();
-
-        string stolpec;
-
-        if (vrsta == "rok")
-        {
-            stolpec = "OpomnikRoka";
-        }
-        else if (vrsta == "priporocila")
-        {
-            stolpec = "Priporocila";
-        }
-        else if (vrsta == "rezervacije")
-        {
-            stolpec = "Rezervacije";
-        }
-        else
-        {
-            return false;
-        }
-
-        using var ukaz = new SqliteCommand(
-            $@"SELECT {stolpec}
-               FROM NastavitveObvestil
-               WHERE UporabnikId = @u
-               LIMIT 1",
-            povezava);
-
-        ukaz.Parameters.AddWithValue("@u", uporabnikId);
-        var rezultat = ukaz.ExecuteScalar();
-
-        // Če uporabnik še nima nastavitev, so obvestila privzeto vklopljena.
-        return rezultat == null || Convert.ToBoolean(rezultat);
-    }
-
-    // PREGLED KONTAKTNIH PODATKOV PODJETJA IN ZAPOSLENIH
-    public static object PregledKontaktov()
-    {
-        var zaposleni = new List<object>();
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT Ime, Priimek, Email
-              FROM Uporabnik
-              WHERE Vloga IN ('zaposleni', 'administrator')
-              ORDER BY Priimek, Ime",
-            povezava);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
-        {
-            zaposleni.Add(new
-            {
-                Ime = bralnik.GetString(bralnik.GetOrdinal("Ime")),
-                Priimek = bralnik.GetString(bralnik.GetOrdinal("Priimek")),
-                Email = bralnik.GetString(bralnik.GetOrdinal("Email"))
-            });
-        }
-
-        return new
-        {
-            Podjetje = new
-            {
-                Ime = "Knjižnica d.o.o.",
-                Email = "info@primer.si",
-                Telefon = "+386 1 000 00 00"
-            },
-            Zaposleni = zaposleni
-        };
-    }
-}
+-- MySQL Script generated by MySQL Workbench
+-- Sun Nov 15 00:21:18 2026
+-- Model: New Model    Version: 1.0
+-- MySQL Workbench Forward Engineering
+
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+
+-- -----------------------------------------------------
+-- Schema knjige
+-- -----------------------------------------------------
+
+-- -----------------------------------------------------
+-- Schema knjige
+-- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `knjige` ;
+USE `knjige` ;
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Uporabnik`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Uporabnik` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Uporabnik` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `Ime` VARCHAR(50) NOT NULL,
+  `Priimek` VARCHAR(50) NOT NULL,
+  `Email` VARCHAR(100) NOT NULL,
+  `GesloHash` VARCHAR(255) NOT NULL,
+  `Vloga` VARCHAR(20) NOT NULL DEFAULT 'stranka',
+  `DatumRegistracije` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`Id`),
+  UNIQUE INDEX (`Email` ASC));
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Knjiga`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Knjiga` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Knjiga` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `Naslov` VARCHAR(150) NOT NULL,
+  `Avtor` VARCHAR(100) NOT NULL,
+  `Zanr` VARCHAR(50) NULL DEFAULT NULL,
+  `Leto` INT NULL DEFAULT NULL,
+  `Opis` TEXT NULL DEFAULT NULL,
+  `Cena` DECIMAL(8,2) NOT NULL,
+  `Slika` VARCHAR(255) NULL DEFAULT NULL,
+  `Kosov` INT NOT NULL DEFAULT 1,
+  `DodalUporabnikId` INT NULL DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  INDEX (`DodalUporabnikId` ASC),
+  CONSTRAINT `fk_Knjiga_1`
+    FOREIGN KEY (`DodalUporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE SET NULL);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Narocilo`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Narocilo` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Narocilo` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `Datum` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `Status` VARCHAR(20) NOT NULL DEFAULT 'kosarica',
+  PRIMARY KEY (`Id`),
+  INDEX (`UporabnikId` ASC),
+  CONSTRAINT `fk_Narocilo_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`NarociloPostavka`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`NarociloPostavka` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`NarociloPostavka` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `NarociloId` INT NOT NULL,
+  `KnjigaId` INT NOT NULL,
+  `Kolicina` INT NOT NULL DEFAULT 1,
+  `Cena` DECIMAL(8,2) NOT NULL,
+  PRIMARY KEY (`Id`),
+  INDEX (`NarociloId` ASC),
+  INDEX (`KnjigaId` ASC),
+  CONSTRAINT `fk_NarociloPostavka_1`
+    FOREIGN KEY (`NarociloId`)
+    REFERENCES `knjige`.`Narocilo` (`Id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_NarociloPostavka_2`
+    FOREIGN KEY (`KnjigaId`)
+    REFERENCES `knjige`.`Knjiga` (`Id`));
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Izposoja`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Izposoja` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Izposoja` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `KnjigaId` INT NOT NULL,
+  `DatumIzposoje` DATE NOT NULL,
+  `Rok` DATE NOT NULL,
+  `DatumVrnitve` DATE NULL DEFAULT NULL,
+  `Podaljsano` TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`Id`),
+  INDEX (`UporabnikId` ASC),
+  INDEX (`KnjigaId` ASC),
+  CONSTRAINT `fk_Izposoja_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_Izposoja_2`
+    FOREIGN KEY (`KnjigaId`)
+    REFERENCES `knjige`.`Knjiga` (`Id`));
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Rezervacija`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Rezervacija` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Rezervacija` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `KnjigaId` INT NOT NULL,
+  `Datum` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `Status` VARCHAR(20) NOT NULL DEFAULT 'aktivna',
+  PRIMARY KEY (`Id`),
+  INDEX (`UporabnikId` ASC),
+  INDEX (`KnjigaId` ASC),
+  CONSTRAINT `fk_Rezervacija_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_Rezervacija_2`
+    FOREIGN KEY (`KnjigaId`)
+    REFERENCES `knjige`.`Knjiga` (`Id`)
+    ON DELETE CASCADE);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Ocena`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Ocena` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Ocena` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `KnjigaId` INT NOT NULL,
+  `Vrednost` INT NOT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE INDEX (`UporabnikId` ASC, `KnjigaId` ASC),
+  INDEX (`KnjigaId` ASC),
+  CONSTRAINT `fk_Ocena_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_Ocena_2`
+    FOREIGN KEY (`KnjigaId`)
+    REFERENCES `knjige`.`Knjiga` (`Id`)
+    ON DELETE CASCADE);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Komentar`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Komentar` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Komentar` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `KnjigaId` INT NOT NULL,
+  `Besedilo` TEXT NOT NULL,
+  `Datum` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`Id`),
+  INDEX (`UporabnikId` ASC),
+  INDEX (`KnjigaId` ASC),
+  CONSTRAINT `fk_Komentar_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_Komentar_2`
+    FOREIGN KEY (`KnjigaId`)
+    REFERENCES `knjige`.`Knjiga` (`Id`)
+    ON DELETE CASCADE);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`Seznam`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`Seznam` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`Seznam` (
+  `id_seznam` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `KnjigaId` INT NOT NULL,
+  `Tip` VARCHAR(20) NOT NULL,
+  PRIMARY KEY (`id_seznam`),
+  INDEX (`KnjigaId` ASC),
+  CONSTRAINT `fk_Seznam_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_Seznam_2`
+    FOREIGN KEY (`KnjigaId`)
+    REFERENCES `knjige`.`Knjiga` (`Id`)
+    ON DELETE CASCADE);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`OdkupKnjige`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`OdkupKnjige` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`OdkupKnjige` (
+  `Id` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NOT NULL,
+  `Naslov` VARCHAR(150) NOT NULL,
+  `Avtor` VARCHAR(100) NOT NULL,
+  `Zanr` VARCHAR(50) NULL DEFAULT NULL,
+  `Leto` INT NULL DEFAULT NULL,
+  `Opis` TEXT NULL DEFAULT NULL,
+  `Slika` VARCHAR(255) NULL DEFAULT NULL,
+  `OcenjenaVrednost` DECIMAL(8,2) NULL DEFAULT NULL,
+  `Status` VARCHAR(20) NOT NULL DEFAULT 'oddana',
+  PRIMARY KEY (`Id`),
+  INDEX (`UporabnikId` ASC),
+  CONSTRAINT `fk_OdkupKnjige_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE);
+
+
+-- -----------------------------------------------------
+-- Table `knjige`.`NastavitveObvestil`
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS `knjige`.`NastavitveObvestil` ;
+
+CREATE TABLE IF NOT EXISTS `knjige`.`NastavitveObvestil` (
+  `id_obvestilo` INT NOT NULL AUTO_INCREMENT,
+  `UporabnikId` INT NULL DEFAULT NULL,
+  `OpomnikRoka` TINYINT(1) NOT NULL DEFAULT 1,
+  `Priporocila` TINYINT(1) NOT NULL DEFAULT 1,
+  `Rezervacije` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id_obvestilo`),
+  CONSTRAINT `fk_NastavitveObvestil_1`
+    FOREIGN KEY (`UporabnikId`)
+    REFERENCES `knjige`.`Uporabnik` (`Id`)
+    ON DELETE CASCADE);
+
+
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
