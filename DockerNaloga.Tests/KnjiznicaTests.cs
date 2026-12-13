@@ -1,7 +1,9 @@
+
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace DockerNaloga.Tests;
 
@@ -11,6 +13,7 @@ public class KnjiznicaTests
     private int _uporabnikId;
     private int _knjigaId;
     private readonly List<int> _dodatniUporabniki = new();
+    private readonly List<int> _dodatneKnjige = new();
 
     private string Povezava => Uporabnik.Povezava;
 
@@ -55,7 +58,28 @@ public class KnjiznicaTests
         using var povezava = new SqliteConnection(Povezava);
         povezava.Open();
 
+        // Najprej shranimo poti do fotografij, da jih lahko izbrišemo.
+        var fotografije = new List<string>();
+
+        using (var preberiFotografije = new SqliteCommand(
+            "SELECT Slika FROM OdkupKnjige WHERE UporabnikId = @u",
+            povezava))
+        {
+            preberiFotografije.Parameters.AddWithValue("@u", _uporabnikId);
+
+            using var bralnik = preberiFotografije.ExecuteReader();
+
+            while (bralnik.Read())
+            {
+                if (bralnik["Slika"] != DBNull.Value)
+                {
+                    fotografije.Add(Convert.ToString(bralnik["Slika"])!);
+                }
+            }
+        }
+
         using var ukaz = new SqliteCommand(@"
+            DELETE FROM OdkupKnjige WHERE UporabnikId = @u;
             DELETE FROM Izposoja WHERE UporabnikId = @u;
             DELETE FROM Rezervacija WHERE UporabnikId = @u;
             DELETE FROM Seznam WHERE UporabnikId = @u;
@@ -68,6 +92,18 @@ public class KnjiznicaTests
         ukaz.Parameters.AddWithValue("@k", _knjigaId);
         ukaz.ExecuteNonQuery();
 
+        // Izbrišemo dodatne testne knjige.
+        foreach (int knjigaId in _dodatneKnjige)
+        {
+            using var brisiKnjigo = new SqliteCommand(
+                "DELETE FROM Knjiga WHERE Id = @k",
+                povezava);
+
+            brisiKnjigo.Parameters.AddWithValue("@k", knjigaId);
+            brisiKnjigo.ExecuteNonQuery();
+        }
+
+        // Izbrišemo dodatne testne uporabnike.
         foreach (int uporabnikId in _dodatniUporabniki)
         {
             using var brisi = new SqliteCommand(@"
@@ -75,11 +111,27 @@ public class KnjiznicaTests
                 DELETE FROM Rezervacija WHERE UporabnikId = @u;
                 DELETE FROM Seznam WHERE UporabnikId = @u;
                 DELETE FROM NastavitveObvestil WHERE UporabnikId = @u;
+                DELETE FROM OdkupKnjige WHERE UporabnikId = @u;
                 DELETE FROM Uporabnik WHERE Id = @u;
             ", povezava);
 
             brisi.Parameters.AddWithValue("@u", uporabnikId);
             brisi.ExecuteNonQuery();
+        }
+
+        // Izbrišemo fotografije, ki so bile ustvarjene med testi.
+        foreach (string fotografija in fotografije)
+        {
+            string pot = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                fotografija.TrimStart('/').Replace(
+                    '/', Path.DirectorySeparatorChar));
+
+            if (File.Exists(pot))
+            {
+                File.Delete(pot);
+            }
         }
     }
 
@@ -120,6 +172,11 @@ public class KnjiznicaTests
 
     private int DodajNaSeznam(string tip)
     {
+        return DodajNaSeznam(_knjigaId, tip);
+    }
+
+    private int DodajNaSeznam(int knjigaId, string tip)
+    {
         using var povezava = new SqliteConnection(Povezava);
         povezava.Open();
 
@@ -131,10 +188,34 @@ public class KnjiznicaTests
         ", povezava);
 
         ukaz.Parameters.AddWithValue("@u", _uporabnikId);
-        ukaz.Parameters.AddWithValue("@k", _knjigaId);
+        ukaz.Parameters.AddWithValue("@k", knjigaId);
         ukaz.Parameters.AddWithValue("@tip", tip);
 
         return Convert.ToInt32(ukaz.ExecuteScalar());
+    }
+
+    private int DodajKnjigo(string naslov, string zanr)
+    {
+        using var povezava = new SqliteConnection(Povezava);
+        povezava.Open();
+
+        using var ukaz = new SqliteCommand(@"
+            INSERT INTO Knjiga
+                (Naslov, Avtor, Zanr, Leto, Opis, Cena, Kosov)
+            VALUES
+                (@naslov, 'Testni avtor', @zanr,
+                 2024, 'Opis knjige', 15.50, 1);
+
+            SELECT last_insert_rowid();
+        ", povezava);
+
+        ukaz.Parameters.AddWithValue("@naslov", naslov);
+        ukaz.Parameters.AddWithValue("@zanr", zanr);
+
+        int knjigaId = Convert.ToInt32(ukaz.ExecuteScalar());
+        _dodatneKnjige.Add(knjigaId);
+
+        return knjigaId;
     }
 
     private void NastaviKosov(int kolicina)
@@ -777,5 +858,253 @@ public class KnjiznicaTests
 
         Assert.IsNotNull(zaposleni);
         Assert.AreEqual(0, ((List<object>)zaposleni!).Count);
+    }
+
+    // ----- PRIPOROČILA KNJIG -----
+
+    [TestMethod]
+    public void PriporocilaKnjig_VrneKnjigeZEnakimZanrom()
+    {
+        DodajNaSeznam("prebrano");
+
+        DodajKnjigo("Druga fantazijska knjiga", "Fantazija");
+        DodajKnjigo("Knjiga drugega žanra", "Kriminalka");
+
+        var rezultat = Knjiznica.PriporocilaKnjig(_uporabnikId);
+
+        Assert.AreEqual(1, rezultat.Count);
+        Assert.AreEqual(
+            "Druga fantazijska knjiga",
+            Lastnost(rezultat[0], "Naslov"));
+    }
+
+    [TestMethod]
+    public void PriporocilaKnjig_PrazenSeznamPrebranihKnjig()
+    {
+        var rezultat = Knjiznica.PriporocilaKnjig(_uporabnikId);
+
+        Assert.AreEqual(0, rezultat.Count);
+    }
+
+    [TestMethod]
+    public void PriporocilaKnjig_NeVrneKnjigKiSoZeNaSeznamu()
+    {
+        DodajNaSeznam("prebrano");
+
+        int knjigaId = DodajKnjigo(
+            "Knjiga na seznamu", "Fantazija");
+
+        DodajNaSeznam(knjigaId, "zelim_prebrati");
+
+        var rezultat = Knjiznica.PriporocilaKnjig(_uporabnikId);
+
+        Assert.AreEqual(0, rezultat.Count);
+    }
+
+    [TestMethod]
+    public void PriporocilaKnjig_IzklopljenaPriporocila()
+    {
+        DodajNaSeznam("prebrano");
+
+        DodajKnjigo("Druga fantazijska knjiga", "Fantazija");
+
+        Knjiznica.ShraniNastavitveObvestil(
+            _uporabnikId, true, false, true);
+
+        var rezultat = Knjiznica.PriporocilaKnjig(_uporabnikId);
+
+        Assert.AreEqual(0, rezultat.Count);
+    }
+
+    // ----- NALAGANJE SVOJIH KNJIG -----
+
+    [TestMethod]
+    public void OddajSvojoKnjigo_Uspeh()
+    {
+        var rezultat = Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Moja knjiga",
+            "Moj avtor",
+            "Fantazija",
+            2024,
+            "Opis moje knjige",
+            null,
+            null);
+
+        Assert.IsTrue(rezultat.Item1);
+        Assert.AreEqual(
+            "Ponudba knjige je bila uspešno oddana.",
+            rezultat.Item2);
+
+        using var povezava = new SqliteConnection(Povezava);
+        povezava.Open();
+
+        using var ukaz = new SqliteCommand(@"
+            SELECT COUNT(*) FROM OdkupKnjige
+            WHERE UporabnikId = @u
+              AND Naslov = 'Moja knjiga'
+              AND Avtor = 'Moj avtor'
+              AND Status = 'oddana'
+        ", povezava);
+
+        ukaz.Parameters.AddWithValue("@u", _uporabnikId);
+
+        Assert.AreEqual(1, Convert.ToInt32(ukaz.ExecuteScalar()));
+    }
+
+    [TestMethod]
+    public void OddajSvojoKnjigo_NeDovoliPraznegaNaslova()
+    {
+        var rezultat = Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "",
+            "Moj avtor",
+            "Fantazija",
+            2024,
+            "Opis",
+            null,
+            null);
+
+        Assert.IsFalse(rezultat.Item1);
+        Assert.AreEqual(
+            "Naslov in avtor knjige sta obvezna.",
+            rezultat.Item2);
+    }
+
+    [TestMethod]
+    public void OddajSvojoKnjigo_NeDovoliPraznegaAvtorja()
+    {
+        var rezultat = Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Moja knjiga",
+            "",
+            "Fantazija",
+            2024,
+            "Opis",
+            null,
+            null);
+
+        Assert.IsFalse(rezultat.Item1);
+        Assert.AreEqual(
+            "Naslov in avtor knjige sta obvezna.",
+            rezultat.Item2);
+    }
+
+    [TestMethod]
+    public void OddajSvojoKnjigo_NeDovoliNedovoljeneKoncniceFotografije()
+    {
+        var rezultat = Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Moja knjiga",
+            "Moj avtor",
+            "Fantazija",
+            2024,
+            "Opis",
+            new byte[] { 1, 2, 3 },
+            "slika.gif");
+
+        Assert.IsFalse(rezultat.Item1);
+        Assert.AreEqual(
+            "Fotografija mora biti v formatu JPG, JPEG, PNG ali WEBP.",
+            rezultat.Item2);
+    }
+
+    [TestMethod]
+    public void OddajSvojoKnjigo_ShraniFotografijo()
+    {
+        var rezultat = Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Moja knjiga s sliko",
+            "Moj avtor",
+            "Fantazija",
+            2024,
+            "Opis",
+            new byte[] { 1, 2, 3 },
+            "slika.jpg");
+
+        Assert.IsTrue(rezultat.Item1);
+
+        using var povezava = new SqliteConnection(Povezava);
+        povezava.Open();
+
+        using var ukaz = new SqliteCommand(@"
+            SELECT Slika FROM OdkupKnjige
+            WHERE UporabnikId = @u
+              AND Naslov = 'Moja knjiga s sliko'
+        ", povezava);
+
+        ukaz.Parameters.AddWithValue("@u", _uporabnikId);
+
+        string? potSlike = Convert.ToString(ukaz.ExecuteScalar());
+
+        Assert.IsNotNull(potSlike);
+        Assert.IsTrue(potSlike!.EndsWith(".jpg"));
+
+        string potDatoteke = Path.Combine(
+            Directory.GetCurrentDirectory(),
+            "wwwroot",
+            potSlike.TrimStart('/').Replace(
+                '/', Path.DirectorySeparatorChar));
+
+        Assert.IsTrue(File.Exists(potDatoteke));
+    }
+
+    // ----- PREGLED ODDANIH KNJIG -----
+
+    [TestMethod]
+    public void PregledOddanihKnjig_VrneOddaneKnjigeUporabnika()
+    {
+        Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Prva oddana knjiga",
+            "Prvi avtor",
+            "Fantazija",
+            2024,
+            "Opis prve knjige",
+            null,
+            null);
+
+        Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Druga oddana knjiga",
+            "Drugi avtor",
+            "Kriminalka",
+            2023,
+            "Opis druge knjige",
+            null,
+            null);
+
+        var rezultat = Knjiznica.PregledOddanihKnjig(_uporabnikId);
+
+        Assert.AreEqual(2, rezultat.Count);
+    }
+
+    [TestMethod]
+    public void PregledOddanihKnjig_PrazenSeznam()
+    {
+        var rezultat = Knjiznica.PregledOddanihKnjig(_uporabnikId);
+
+        Assert.AreEqual(0, rezultat.Count);
+    }
+
+    [TestMethod]
+    public void PregledOddanihKnjig_VrneStatusOddaneKnjige()
+    {
+        Knjiznica.OddajSvojoKnjigo(
+            _uporabnikId,
+            "Oddana knjiga",
+            "Testni avtor",
+            "Fantazija",
+            2024,
+            "Opis knjige",
+            null,
+            null);
+
+        var rezultat = Knjiznica.PregledOddanihKnjig(_uporabnikId);
+
+        Assert.AreEqual(1, rezultat.Count);
+        Assert.AreEqual(
+            "oddana",
+            Lastnost(rezultat[0], "Status"));
     }
 }
