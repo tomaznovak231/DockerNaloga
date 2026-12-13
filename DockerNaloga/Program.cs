@@ -202,6 +202,7 @@ app.MapGet("/izposoje", (HttpContext ctx) =>
 // 8. OPOMNIK O POTEKU ROKA
 // Prikaže izposoje, katerih rok poteče v naslednjih treh dneh,
 // in izposoje, katerih rok je že potekel.
+// Upošteva uporabnikovo nastavitev opomnikov.
 // ---------------------------------------------------------
 app.MapGet("/opomniki/roki", (HttpContext ctx) =>
 {
