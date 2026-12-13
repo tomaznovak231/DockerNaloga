@@ -199,6 +199,7 @@ app.MapGet("/izposoje", (HttpContext ctx) =>
 // 8. OPOMNIK O POTEKU ROKA
 // Prikaže izposoje, katerih rok poteče v naslednjih treh dneh,
 // in izposoje, katerih rok je že potekel.
+// Upošteva uporabnikovo nastavitev opomnikov.
 // ---------------------------------------------------------
 app.MapGet("/opomniki/roki", (HttpContext ctx) =>
 {
@@ -269,6 +270,93 @@ app.MapPut("/izposoje/{izposojaId}/podaljsaj", (int izposojaId, HttpContext ctx)
         : Results.BadRequest(sporocilo);
 });
 
+// ---------------------------------------------------------
+// 13. STRAN S KONTAKTNIMI PODATKI
+// Prikaže kontaktne podatke podjetja in zaposlenih.
+// Za pregled kontaktov prijava ni potrebna.
+// ---------------------------------------------------------
+app.MapGet("/kontakti", () =>
+{
+    return Results.Ok(Knjiznica.PregledKontaktov());
+});
+
+// ---------------------------------------------------------
+// 14. VRAČILO KNJIGE
+// Uporabnik lahko vrne samo svojo aktivno izposojo.
+// Po vračilu se število razpoložljivih knjig poveča.
+// ---------------------------------------------------------
+app.MapPost("/izposoje/{izposojaId}/vracilo", (int izposojaId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo) = Knjiznica.VrniKnjigo(id.Value, izposojaId);
+
+    return uspeh
+        ? Results.Ok(sporocilo)
+        : Results.BadRequest(sporocilo);
+});
+
+// ---------------------------------------------------------
+// 15. REZERVACIJA KNJIGE
+// Uporabnik lahko rezervira knjigo, ki trenutno ni na voljo.
+// Id knjige je v naslovu zahtevka.
+// ---------------------------------------------------------
+app.MapPost("/rezervacije/{knjigaId}", (int knjigaId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo) = Knjiznica.RezervirajKnjigo(id.Value, knjigaId);
+
+    return uspeh
+        ? Results.Ok(sporocilo)
+        : Results.BadRequest(sporocilo);
+});
+
+// ---------------------------------------------------------
+// 16. PREGLED REZERVACIJ
+// Prikaže rezervacije prijavljenega uporabnika in njihov status.
+// ---------------------------------------------------------
+app.MapGet("/rezervacije", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    return Results.Ok(Knjiznica.PregledRezervacij(id.Value));
+});
+
+// ---------------------------------------------------------
+// 17. PREGLED NASTAVITEV OBVESTIL
+// Prikaže, katera obvestila ima uporabnik vklopljena.
+// Če nastavitev še nima, se ustvarijo privzete nastavitve.
+// ---------------------------------------------------------
+app.MapGet("/nastavitve-obvestil", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    return Results.Ok(Knjiznica.PregledNastavitevObvestil(id.Value));
+});
+
+// ---------------------------------------------------------
+// 18. SHRANJEVANJE NASTAVITEV OBVESTIL
+// Uporabnik lahko vklopi ali izklopi posamezne vrste obvestil.
+// Telo zahtevka (JSON): opomnikRoka, priporocila, rezervacije
+// ---------------------------------------------------------
+app.MapPut("/nastavitve-obvestil", (NastavitveObvestilDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo) = Knjiznica.ShraniNastavitveObvestil(
+        id.Value, d.OpomnikRoka, d.Priporocila, d.Rezervacije);
+
+    return uspeh
+        ? Results.Ok(sporocilo)
+        : Results.BadRequest(sporocilo);
+});
+
 app.Run();
 
 // DTO-ji so preprosti razredi za podatke, ki jih odjemalec pošlje v JSON telesu zahtevka.
@@ -279,3 +367,4 @@ record PonastavitevDto(string Email, string NovoGeslo);
 record BrisanjeDto(string Geslo);
 
 record DodajVKosaricoDto(int KnjigaId, int Kolicina = 1);
+record NastavitveObvestilDto(bool OpomnikRoka, bool Priporocila, bool Rezervacije);
