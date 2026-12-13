@@ -1,5 +1,5 @@
-
 using Microsoft.Data.Sqlite;
+using System.IO;
 
 namespace DockerNaloga;
 
@@ -56,7 +56,6 @@ public static class Knjiznica
     {
         var obvestila = new List<object>();
 
-        // Preverimo, ali ima uporabnik vklopljene opomnike o roku.
         if (!JeObvestiloOmogoceno(uporabnikId, "rok"))
         {
             return obvestila;
@@ -128,20 +127,14 @@ public static class Knjiznica
         {
             seznam.Add(new
             {
-                SeznamId = bralnik.GetInt32(
-                    bralnik.GetOrdinal("id_seznam")),
-                KnjigaId = bralnik.GetInt32(
-                    bralnik.GetOrdinal("KnjigaId")),
-                Naslov = bralnik.GetString(
-                    bralnik.GetOrdinal("Naslov")),
-                Avtor = bralnik.GetString(
-                    bralnik.GetOrdinal("Avtor")),
-                Zanr = bralnik.IsDBNull(
-                    bralnik.GetOrdinal("Zanr"))
+                SeznamId = bralnik.GetInt32(bralnik.GetOrdinal("id_seznam")),
+                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId")),
+                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
+                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
+                Zanr = bralnik.IsDBNull(bralnik.GetOrdinal("Zanr"))
                     ? null
                     : bralnik.GetString(bralnik.GetOrdinal("Zanr")),
-                Leto = bralnik.IsDBNull(
-                    bralnik.GetOrdinal("Leto"))
+                Leto = bralnik.IsDBNull(bralnik.GetOrdinal("Leto"))
                     ? (int?)null
                     : Convert.ToInt32(bralnik["Leto"]),
                 Cena = Convert.ToDecimal(bralnik["Cena"])
@@ -534,7 +527,6 @@ public static class Knjiznica
             }
         }
 
-        // Če uporabnik še nima nastavitev, ustvarimo privzete nastavitve.
         using var vstavi = new SqliteCommand(
             @"INSERT INTO NastavitveObvestil
                 (UporabnikId, OpomnikRoka, Priporocila, Rezervacije)
@@ -646,7 +638,6 @@ public static class Knjiznica
         ukaz.Parameters.AddWithValue("@u", uporabnikId);
         var rezultat = ukaz.ExecuteScalar();
 
-        // Če uporabnik še nima nastavitev, so obvestila privzeto vklopljena.
         return rezultat == null || Convert.ToBoolean(rezultat);
     }
 
@@ -685,5 +676,232 @@ public static class Knjiznica
             },
             Zaposleni = zaposleni
         };
+    }
+
+    // PRIPOROČILA KNJIG GLEDE NA PREBRANE KNJIGE
+    public static List<object> PriporocilaKnjig(int uporabnikId)
+    {
+        var priporocila = new List<object>();
+
+        // Preverimo, ali ima uporabnik vklopljena priporočila.
+        if (!JeObvestiloOmogoceno(uporabnikId, "priporocila"))
+        {
+            return priporocila;
+        }
+
+        using var povezava = Odpri();
+
+        // Preverimo, ali ima uporabnik vsaj eno prebrano knjigo.
+        using (var preveri = new SqliteCommand(
+            @"SELECT COUNT(*)
+              FROM Seznam
+              WHERE UporabnikId = @u
+                AND Tip = 'prebrano'",
+            povezava))
+        {
+            preveri.Parameters.AddWithValue("@u", uporabnikId);
+
+            if (Convert.ToInt32(preveri.ExecuteScalar()) == 0)
+            {
+                return priporocila;
+            }
+        }
+
+        // Poiščemo knjige z enakimi žanri kot prebrane knjige.
+        // Knjige, ki jih uporabnik že ima na katerem koli seznamu,
+        // iz priporočil izključimo.
+        using var ukaz = new SqliteCommand(
+            @"SELECT DISTINCT k.Id, k.Naslov, k.Avtor,
+                     k.Zanr, k.Leto, k.Opis, k.Cena, k.Slika
+              FROM Knjiga k
+              WHERE k.Zanr IN (
+                  SELECT DISTINCT prebrane.Zanr
+                  FROM Seznam s
+                  JOIN Knjiga prebrane ON prebrane.Id = s.KnjigaId
+                  WHERE s.UporabnikId = @u
+                    AND s.Tip = 'prebrano'
+                    AND prebrane.Zanr IS NOT NULL
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM Seznam s2
+                  WHERE s2.UporabnikId = @u
+                    AND s2.KnjigaId = k.Id
+              )
+              ORDER BY k.Naslov",
+            povezava);
+
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+
+        using var bralnik = ukaz.ExecuteReader();
+
+        while (bralnik.Read())
+        {
+            priporocila.Add(new
+            {
+                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("Id")),
+                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
+                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
+                Zanr = bralnik.IsDBNull(bralnik.GetOrdinal("Zanr"))
+                    ? null
+                    : bralnik.GetString(bralnik.GetOrdinal("Zanr")),
+                Leto = bralnik.IsDBNull(bralnik.GetOrdinal("Leto"))
+                    ? (int?)null
+                    : Convert.ToInt32(bralnik["Leto"]),
+                Opis = bralnik.IsDBNull(bralnik.GetOrdinal("Opis"))
+                    ? null
+                    : bralnik.GetString(bralnik.GetOrdinal("Opis")),
+                Cena = Convert.ToDecimal(bralnik["Cena"]),
+                Slika = bralnik.IsDBNull(bralnik.GetOrdinal("Slika"))
+                    ? null
+                    : bralnik.GetString(bralnik.GetOrdinal("Slika"))
+            });
+        }
+
+        return priporocila;
+    }
+
+    // ODDAJA LASTNE KNJIGE V ODKUP
+    public static (bool Uspeh, string Sporocilo) OddajSvojoKnjigo(
+        int uporabnikId,
+        string naslov,
+        string avtor,
+        string? zanr,
+        int? leto,
+        string? opis,
+        byte[]? fotografija,
+        string? imeDatoteke)
+    {
+        if (string.IsNullOrWhiteSpace(naslov) ||
+            string.IsNullOrWhiteSpace(avtor))
+        {
+            return (false, "Naslov in avtor knjige sta obvezna.");
+        }
+
+        string? potSlike = null;
+
+        // Shranimo fotografijo, če jo je uporabnik priložil.
+        if (fotografija != null && fotografija.Length > 0)
+        {
+            string koncnica = Path.GetExtension(imeDatoteke ?? "").ToLower();
+
+            string[] dovoljeneKoncnice = { ".jpg", ".jpeg", ".png", ".webp" };
+
+            if (!dovoljeneKoncnice.Contains(koncnica))
+            {
+                return (false, "Fotografija mora biti v formatu JPG, JPEG, PNG ali WEBP.");
+            }
+
+            // Fotografije shranimo v mapo wwwroot/slike/odkupi.
+            string mapa = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "slike",
+                "odkupi");
+
+            Directory.CreateDirectory(mapa);
+
+            string novoIme = Guid.NewGuid().ToString() + koncnica;
+            string polnaPot = Path.Combine(mapa, novoIme);
+
+            File.WriteAllBytes(polnaPot, fotografija);
+
+            potSlike = "/slike/odkupi/" + novoIme;
+        }
+
+        try
+        {
+            using var povezava = Odpri();
+
+            using var ukaz = new SqliteCommand(
+                @"INSERT INTO OdkupKnjige
+                    (UporabnikId, Naslov, Avtor, Zanr, Leto,
+                     Opis, Slika, Status)
+                  VALUES
+                    (@u, @n, @a, @z, @l, @o, @s, 'oddana')",
+                povezava);
+
+            ukaz.Parameters.AddWithValue("@u", uporabnikId);
+            ukaz.Parameters.AddWithValue("@n", naslov.Trim());
+            ukaz.Parameters.AddWithValue("@a", avtor.Trim());
+            ukaz.Parameters.AddWithValue("@z",
+                string.IsNullOrWhiteSpace(zanr) ? DBNull.Value : zanr.Trim());
+            ukaz.Parameters.AddWithValue("@l",
+                leto.HasValue ? leto.Value : DBNull.Value);
+            ukaz.Parameters.AddWithValue("@o",
+                string.IsNullOrWhiteSpace(opis) ? DBNull.Value : opis.Trim());
+            ukaz.Parameters.AddWithValue("@s",
+                potSlike == null ? DBNull.Value : potSlike);
+
+            ukaz.ExecuteNonQuery();
+
+            return (true, "Ponudba knjige je bila uspešno oddana.");
+        }
+        catch
+        {
+            // Če shranjevanje ponudbe ni uspelo, odstranimo tudi fotografijo.
+            if (potSlike != null)
+            {
+                string polnaPot = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot",
+                    potSlike.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+
+                if (File.Exists(polnaPot))
+                {
+                    File.Delete(polnaPot);
+                }
+            }
+
+            throw;
+        }
+    }
+
+    // PREGLED ODDANIH KNJIG UPORABNIKA
+    public static List<object> PregledOddanihKnjig(int uporabnikId)
+    {
+        var oddaneKnjige = new List<object>();
+
+        using var povezava = Odpri();
+        using var ukaz = new SqliteCommand(
+            @"SELECT Id, Naslov, Avtor, Zanr, Leto,
+                     Opis, Slika, OcenjenaVrednost, Status
+              FROM OdkupKnjige
+              WHERE UporabnikId = @u
+              ORDER BY Id DESC",
+            povezava);
+
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+
+        using var bralnik = ukaz.ExecuteReader();
+
+        while (bralnik.Read())
+        {
+            oddaneKnjige.Add(new
+            {
+                Id = bralnik.GetInt32(bralnik.GetOrdinal("Id")),
+                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
+                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
+                Zanr = bralnik.IsDBNull(bralnik.GetOrdinal("Zanr"))
+                    ? null
+                    : bralnik.GetString(bralnik.GetOrdinal("Zanr")),
+                Leto = bralnik.IsDBNull(bralnik.GetOrdinal("Leto"))
+                    ? (int?)null
+                    : Convert.ToInt32(bralnik["Leto"]),
+                Opis = bralnik.IsDBNull(bralnik.GetOrdinal("Opis"))
+                    ? null
+                    : bralnik.GetString(bralnik.GetOrdinal("Opis")),
+                Slika = bralnik.IsDBNull(bralnik.GetOrdinal("Slika"))
+                    ? null
+                    : bralnik.GetString(bralnik.GetOrdinal("Slika")),
+                OcenjenaVrednost = bralnik.IsDBNull(
+                    bralnik.GetOrdinal("OcenjenaVrednost"))
+                    ? (decimal?)null
+                    : Convert.ToDecimal(bralnik["OcenjenaVrednost"]),
+                Status = bralnik.GetString(bralnik.GetOrdinal("Status"))
+            });
+        }
+
+        return oddaneKnjige;
     }
 }
