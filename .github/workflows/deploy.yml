@@ -25,12 +25,18 @@ jobs:
   functional-test:
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Namestitev Newman in htmlextra reporterja
+        run: npm install -g newman newman-reporter-htmlextra
 
       - name: Zagon aplikacije v ozadju
         run: |
@@ -48,7 +54,27 @@ jobs:
           done
 
       - name: Funkcionalni testi (Newman)
-        run: npx newman run tests/postman/RGIS_API.postman_collection.json --env-var "baseUrl=http://localhost:8080"
+        run: >
+          newman run tests/postman/RGIS_API.postman_collection.json
+          --env-var "baseUrl=http://localhost:8080"
+          --reporters cli,junit,htmlextra
+          --reporter-junit-export NewmanResults/newman-results.xml
+          --reporter-htmlextra-export NewmanResults/newman-report.html
+
+      - name: Poročilo funkcionalnih testov
+        uses: dorny/test-reporter@v2
+        if: always()
+        with:
+          name: Postman funkcionalni testi
+          path: NewmanResults/*.xml
+          reporter: java-junit
+
+      - name: Shrani rezultate Newman testov
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-test-results
+          path: NewmanResults
 
       - name: Ustavitev testnega kontejnerja
         if: always()
