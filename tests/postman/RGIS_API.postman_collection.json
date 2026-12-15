@@ -426,6 +426,213 @@
       }
     },
     {
+      "name": "UZ11 - Pregled košarice - Prazna košarica (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Nova košarica nima postavk in je skupaj 0', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.postavke).to.be.an('array').that.is.empty;",
+              "    pm.expect(json.skupaj).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Količina 0 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri količini 0', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da mora biti količina vsaj 1', function () {",
+              "    pm.expect(pm.response.text()).to.include('vsaj 1');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"knjigaId\": {{bookId}},\n  \"kolicina\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"knjigaId\": 999999,\n  \"kolicina\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ11 - Pregled košarice - Odstranitev knjige, ki ni v košarici (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za knjigo, ki ni v košarici', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Sporočilo pove, da knjige ni v košarici', function () {",
+              "    pm.expect(pm.response.text()).to.include('ni v košarici');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kosarica/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Zaključek naročila s prazno košarico (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri prazni košarici', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da je košarica prazna', function () {",
+              "    pm.expect(pm.response.text()).to.include('prazna');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo"]
+        }
+      }
+    },
+    {
+      "name": "UZ13 - Preklic naročila - Neobstoječe naročilo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječe naročilo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da naročilo ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo/999999/preklic",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo", "999999", "preklic"]
+        }
+      }
+    },
+    {
+      "name": "UZ12 - Brisanje knjig - Nepooblaščen uporabnik (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}"]
+        }
+      }
+    },
+    {
       "name": "UZ3 - Odjava - Uspeh (200)",
       "event": [
         {
@@ -475,6 +682,137 @@
           "raw": "{{baseUrl}}/profil",
           "host": ["{{baseUrl}}"],
           "path": ["profil"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Dodajanje v košarico brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"knjigaId\": {{bookId}},\n  \"kolicina\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ11 - Pregled košarice - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Zaključek naročila brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo"]
+        }
+      }
+    },
+    {
+      "name": "UZ13 - Preklic naročila - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo/1/preklic",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo", "1", "preklic"]
+        }
+      }
+    },
+    {
+      "name": "UZ12 - Brisanje knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}"]
         }
       }
     },
