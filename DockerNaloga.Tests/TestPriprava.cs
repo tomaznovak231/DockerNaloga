@@ -1,10 +1,7 @@
-
 using Microsoft.Data.Sqlite;
 
 namespace DockerNaloga.Tests;
 
-// Zažene se enkrat pred vsemi testi. Ustvari začasno SQLite bazo za cel test-run,
-// tako da Uporabnik in Kosarica testi delijo isto bazo brez MySQL strežnika.
 [TestClass]
 public class TestPriprava
 {
@@ -32,6 +29,35 @@ public class TestPriprava
                 Tip TEXT NOT NULL,
                 FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id),
                 FOREIGN KEY (KnjigaId) REFERENCES Knjiga(Id)
+            );
+
+            CREATE TABLE IF NOT EXISTS Rezervacija (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                KnjigaId INTEGER NOT NULL,
+                Datum TEXT NOT NULL DEFAULT (datetime('now')),
+                Status TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS NastavitveObvestil (
+                id_obvestilo INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                OpomnikRoka INTEGER NOT NULL DEFAULT 1,
+                Priporocila INTEGER NOT NULL DEFAULT 1,
+                Rezervacije INTEGER NOT NULL DEFAULT 1
+            );
+
+            CREATE TABLE IF NOT EXISTS OdkupKnjige (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                Naslov TEXT NOT NULL,
+                Avtor TEXT NOT NULL,
+                Zanr TEXT,
+                Leto INTEGER,
+                Opis TEXT,
+                Slika TEXT,
+                OcenjenaVrednost REAL,
+                Status TEXT
             );
         ";
 

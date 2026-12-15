@@ -865,16 +865,28 @@ public class KnjiznicaTests
     [TestMethod]
     public void PriporocilaKnjig_VrneKnjigeZEnakimZanrom()
     {
+        string zanr = $"UnikatniZanr_{Guid.NewGuid():N}";
+
+        using (var povezava = new SqliteConnection(Povezava))
+        {
+            povezava.Open();
+            using var ukaz = new SqliteCommand(
+                "UPDATE Knjiga SET Zanr = @z WHERE Id = @id", povezava);
+            ukaz.Parameters.AddWithValue("@z", zanr);
+            ukaz.Parameters.AddWithValue("@id", _knjigaId);
+            ukaz.ExecuteNonQuery();
+        }
+
         DodajNaSeznam("prebrano");
 
-        DodajKnjigo("Druga fantazijska knjiga", "Fantazija");
+        DodajKnjigo("Druga knjiga istega žanra", zanr);
         DodajKnjigo("Knjiga drugega žanra", "Kriminalka");
 
         var rezultat = Knjiznica.PriporocilaKnjig(_uporabnikId);
 
         Assert.AreEqual(1, rezultat.Count);
         Assert.AreEqual(
-            "Druga fantazijska knjiga",
+            "Druga knjiga istega žanra",
             Lastnost(rezultat[0], "Naslov"));
     }
 
@@ -889,10 +901,22 @@ public class KnjiznicaTests
     [TestMethod]
     public void PriporocilaKnjig_NeVrneKnjigKiSoZeNaSeznamu()
     {
+        string zanr = $"UnikatniZanr_{Guid.NewGuid():N}";
+
+        using (var povezava = new SqliteConnection(Povezava))
+        {
+            povezava.Open();
+            using var ukaz = new SqliteCommand(
+                "UPDATE Knjiga SET Zanr = @z WHERE Id = @id", povezava);
+            ukaz.Parameters.AddWithValue("@z", zanr);
+            ukaz.Parameters.AddWithValue("@id", _knjigaId);
+            ukaz.ExecuteNonQuery();
+        }
+
         DodajNaSeznam("prebrano");
 
         int knjigaId = DodajKnjigo(
-            "Knjiga na seznamu", "Fantazija");
+            "Knjiga na seznamu", zanr);
 
         DodajNaSeznam(knjigaId, "zelim_prebrati");
 
