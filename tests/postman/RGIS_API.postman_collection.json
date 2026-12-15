@@ -1,0 +1,643 @@
+{
+  "info": {
+    "name": "RGIS API - Funkcionalni testi (UZ1-9, UZ20)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "testEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testPassword",
+      "value": "Geslo1234!",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "NovoGeslo1234!",
+      "type": "string"
+    },
+    {
+      "key": "searchTerm",
+      "value": "Test",
+      "type": "string"
+    },
+    {
+      "key": "bookId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "UZ1 - Registracija - Uspeh",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const email = `func_${Date.now()}_${Math.floor(Math.random() * 10000)}@test.si`;",
+              "pm.collectionVariables.set('testEmail', email);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor potrjuje uspešno registracijo', function () {",
+              "    pm.expect(pm.response.text()).to.include('Registracija uspešna');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ime\": \"Miha\",\n  \"priimek\": \"Novak\",\n  \"email\": \"{{testEmail}}\",\n  \"geslo\": \"{{testPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/registracija",
+          "host": ["{{baseUrl}}"],
+          "path": ["registracija"]
+        }
+      }
+    },
+    {
+      "name": "UZ1 - Registracija - Podvojen email (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri podvojenem emailu', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ime\": \"Miha\",\n  \"priimek\": \"Novak\",\n  \"email\": \"{{testEmail}}\",\n  \"geslo\": \"{{testPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/registracija",
+          "host": ["{{baseUrl}}"],
+          "path": ["registracija"]
+        }
+      }
+    },
+    {
+      "name": "UZ1 - Registracija - Neveljavni podatki (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri prekratkem geslu', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ime\": \"\",\n  \"priimek\": \"Novak\",\n  \"email\": \"neveljaven@test.si\",\n  \"geslo\": \"123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/registracija",
+          "host": ["{{baseUrl}}"],
+          "path": ["registracija"]
+        }
+      }
+    },
+    {
+      "name": "UZ2 - Prijava - Napačno geslo (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 pri napačnem geslu', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"geslo\": \"NapacnoGeslo999!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/prijava",
+          "host": ["{{baseUrl}}"],
+          "path": ["prijava"]
+        }
+      }
+    },
+    {
+      "name": "UZ2 - Prijava - Uspeh",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor vsebuje podatke uporabnika brez gesla', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('id');",
+              "    pm.expect(json).to.have.property('email', pm.collectionVariables.get('testEmail'));",
+              "    pm.expect(json).to.have.property('vloga');",
+              "    pm.expect(json).to.not.have.property('gesloHash');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"geslo\": \"{{testPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/prijava",
+          "host": ["{{baseUrl}}"],
+          "path": ["prijava"]
+        }
+      }
+    },
+    {
+      "name": "UZ7 - Vrsta profila - Pregled profila (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Profil vsebuje vlogo uporabnika', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('vloga');",
+              "    pm.expect(json.vloga).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/profil",
+          "host": ["{{baseUrl}}"],
+          "path": ["profil"]
+        }
+      }
+    },
+    {
+      "name": "UZ4 - Urejanje profila - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Profil je posodobljen', function () {",
+              "    pm.expect(pm.response.text()).to.include('Profil posodobljen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ime\": \"Miha Posodobljen\",\n  \"priimek\": \"Novak\",\n  \"email\": \"{{testEmail}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/profil",
+          "host": ["{{baseUrl}}"],
+          "path": ["profil"]
+        }
+      }
+    },
+    {
+      "name": "UZ4 - Urejanje profila - Prazna polja (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri praznem imenu', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ime\": \"\",\n  \"priimek\": \"Novak\",\n  \"email\": \"{{testEmail}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/profil",
+          "host": ["{{baseUrl}}"],
+          "path": ["profil"]
+        }
+      }
+    },
+    {
+      "name": "UZ8 - Vnos knjige - Nepooblaščen uporabnik (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"naslov\": \"Testna knjiga\",\n  \"avtor\": \"Testni avtor\",\n  \"zanr\": \"Tehnika\",\n  \"leto\": 2025,\n  \"opis\": \"Funkcionalni test\",\n  \"cena\": 14.99,\n  \"slika\": null,\n  \"kosovNakup\": 2,\n  \"kosovIzposoja\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"]
+        }
+      }
+    },
+    {
+      "name": "UZ9 - Iskanje knjig - Poizvedba (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor je seznam (array)', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/iskanje?q={{searchTerm}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "iskanje"],
+          "query": [
+            { "key": "q", "value": "{{searchTerm}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ9 - Iskanje knjig - Neobstoječa poizvedba (200 prazen seznam)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Vrne prazen seznam za neobstojec niz', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.be.an('array').that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/iskanje?q=NeobstojecaKnjigaXYZ999",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "iskanje"],
+          "query": [
+            { "key": "q", "value": "NeobstojecaKnjigaXYZ999" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ20 - Izposoja knjige - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/izposoja",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "izposoja"]
+        }
+      }
+    },
+    {
+      "name": "UZ3 - Odjava - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor potrjuje odjavo', function () {",
+              "    pm.expect(pm.response.text()).to.include('Odjavljen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/odjava",
+          "host": ["{{baseUrl}}"],
+          "path": ["odjava"]
+        }
+      }
+    },
+    {
+      "name": "UZ7 - Vrsta profila - Neprijavljen (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 po odjavi', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/profil",
+          "host": ["{{baseUrl}}"],
+          "path": ["profil"]
+        }
+      }
+    },
+    {
+      "name": "UZ5 - Ponastavitev gesla - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor potrjuje spremembo gesla', function () {",
+              "    pm.expect(pm.response.text()).to.include('Geslo spremenjeno');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"novoGeslo\": \"{{newPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/ponastavitev-gesla",
+          "host": ["{{baseUrl}}"],
+          "path": ["ponastavitev-gesla"]
+        }
+      }
+    },
+    {
+      "name": "UZ5 - Ponastavitev gesla - Neobstoječ uporabnik (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječega uporabnika', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"neobstojec_uporabnik_999@test.si\",\n  \"novoGeslo\": \"{{newPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/ponastavitev-gesla",
+          "host": ["{{baseUrl}}"],
+          "path": ["ponastavitev-gesla"]
+        }
+      }
+    },
+    {
+      "name": "UZ2 - Prijava z novim geslom - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"geslo\": \"{{newPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/prijava",
+          "host": ["{{baseUrl}}"],
+          "path": ["prijava"]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Brisanje računa - Napačno geslo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri napačnem geslu', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"geslo\": \"NapacnoGeslo000!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/racun",
+          "host": ["{{baseUrl}}"],
+          "path": ["racun"]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Brisanje računa - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Račun je izbrisan', function () {",
+              "    pm.expect(pm.response.text()).to.include('Račun izbrisan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"geslo\": \"{{newPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/racun",
+          "host": ["{{baseUrl}}"],
+          "path": ["racun"]
+        }
+      }
+    }
+  ]
+}
