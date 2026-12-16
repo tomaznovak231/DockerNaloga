@@ -633,6 +633,366 @@
       }
     },
     {
+      "name": "UZ17 - Ocenjevanje knjig - Ocena 0 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri oceni 0', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () {",
+              "    pm.expect(pm.response.text()).to.include('od 1 do 5');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Ocena 6 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri oceni 6', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () {",
+              "    pm.expect(pm.response.text()).to.include('od 1 do 5');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 6\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Povprečna ocena neobstoječe knjige (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Prazen komentar (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri praznem komentarju', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () {",
+              "    pm.expect(pm.response.text()).to.include('prazen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"   \"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Komentar nad 500 znakov (400)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Komentar z 501 znaki (meja je 500).",
+              "pm.collectionVariables.set('dolgKomentar', 'a'.repeat(501));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri komentarju z 501 znaki', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da je komentar predolg', function () {",
+              "    pm.expect(pm.response.text()).to.include('predolg');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"{{dolgKomentar}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Testni komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Komentarji neobstoječe knjige (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Urejanje komentarjev - Neobstoječ komentar (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ komentar', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Sporočilo pove, da komentar ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Popravljen komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Urejanje komentarjev - Prazno besedilo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri praznem besedilu', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () {",
+              "    pm.expect(pm.response.text()).to.include('prazen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Brisanje komentarjev - Neobstoječ komentar (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ komentar', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "999999"]
+        }
+      }
+    },
+    {
       "name": "UZ3 - Odjava - Uspeh (200)",
       "event": [
         {
@@ -813,6 +1173,124 @@
           "raw": "{{baseUrl}}/knjige/{{bookId}}",
           "host": ["{{baseUrl}}"],
           "path": ["knjige", "{{bookId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Testni komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Urejanje komentarjev - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Popravljen komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "1"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Brisanje komentarjev - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "1"]
         }
       }
     },

@@ -20,6 +20,7 @@ Uporabnik.Povezava = builder.Configuration.GetConnectionString("Default")
 
 Uporabnik.Inicializiraj();
 Kosarica.Inicializiraj();
+Ocene.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
@@ -314,6 +315,81 @@ app.MapPost("/knjige/{knjigaId}/izposoja", (int knjigaId, HttpContext ctx) =>
     return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
 });
 
+// Pretvori kodo iz razreda Ocene (200, 403, 404, drugo = 400) v odgovor API-ja.
+static IResult OdgovorKomentar(int koda, string sporocilo) => koda switch
+{
+    200 => Results.Ok(sporocilo),
+    403 => Results.StatusCode(403),
+    404 => Results.NotFound(sporocilo),
+    _ => Results.BadRequest(sporocilo)
+};
+
+// ---------------------------------------------------------
+// UZ17 OCENJEVANJE KNJIG: ocena 1 do 5. Ponovna ocena posodobi staro.
+// Telo zahtevka (JSON): vrednost
+// ---------------------------------------------------------
+app.MapPost("/knjige/{knjigaId}/ocena", (int knjigaId, OcenaDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo) = Ocene.Oceni(id.Value, knjigaId, d.Vrednost);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+// Povprečna ocena in število ocen (javno, prijava ni potrebna)
+app.MapGet("/knjige/{knjigaId}/ocena", (int knjigaId) =>
+{
+    if (!Ocene.KnjigaObstaja(knjigaId)) return Results.NotFound("Knjiga ne obstaja.");
+
+    var (povprecje, stevilo) = Ocene.PovprecnaOcena(knjigaId);
+    return Results.Ok(new { povprecje, stevilo });
+});
+
+// ---------------------------------------------------------
+// UZ18 KOMENTIRANJE KNJIG: komentar dolžine 1 do 500 znakov.
+// Telo zahtevka (JSON): besedilo
+// ---------------------------------------------------------
+app.MapPost("/knjige/{knjigaId}/komentarji", (int knjigaId, KomentarDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo, komentarId) = Ocene.DodajKomentar(id.Value, knjigaId, d.Besedilo);
+    return uspeh ? Results.Ok(new { sporocilo, komentarId }) : Results.BadRequest(sporocilo);
+});
+
+// Seznam komentarjev knjige (javno), najnovejši prvi
+app.MapGet("/knjige/{knjigaId}/komentarji", (int knjigaId) =>
+{
+    var komentarji = Ocene.PregledKomentarjev(knjigaId);
+    return komentarji == null ? Results.NotFound("Knjiga ne obstaja.") : Results.Ok(komentarji);
+});
+
+// ---------------------------------------------------------
+// UZ19 UREJANJE KOMENTARJEV: samo lasten komentar (tuj vrne 403).
+// Telo zahtevka (JSON): besedilo
+// ---------------------------------------------------------
+app.MapPut("/komentarji/{komentarId}", (int komentarId, KomentarDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (koda, sporocilo) = Ocene.UrediKomentar(id.Value, komentarId, d.Besedilo);
+    return OdgovorKomentar(koda, sporocilo);
+});
+
+// BRISANJE KOMENTARJA: lastnik ali zaposleni
+app.MapDelete("/komentarji/{komentarId}", (int komentarId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (koda, sporocilo) = Ocene.IzbrisiKomentar(id.Value, komentarId, Kosarica.JeZaposleni(id.Value));
+    return OdgovorKomentar(koda, sporocilo);
+});
+
+
 app.Run();
 
 // DTO-ji so preprosti razredi za podatke, ki jih odjemalec pošlje v JSON telesu zahtevka.
@@ -329,3 +405,6 @@ record VnosKnjigeDto(
     string Naslov, string Avtor, string? Zanr, int? Leto,
     string? Opis, decimal Cena, string? Slika,
     int KosovNakup = 0, int KosovIzposoja = 0);
+
+record OcenaDto(int Vrednost);
+record KomentarDto(string? Besedilo);
