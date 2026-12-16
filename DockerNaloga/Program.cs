@@ -389,6 +389,26 @@ app.MapDelete("/komentarji/{komentarId}", (int komentarId, HttpContext ctx) =>
     return OdgovorKomentar(koda, sporocilo);
 });
 
+// ---------------------------------------------------------
+// UZ14 FILTRIRANJE in UZ15 RAZVRŠČANJE KNJIG (javno, prijava ni potrebna)
+// Vsi parametri v naslovu so neobvezni, npr.:
+//   GET /knjige?zanr=Roman&cenaOd=5&cenaDo=20&naZalogi=true&razvrsti=cena&smer=padajoce
+// razvrsti: naslov (privzeto), cena, ocena, leto. smer: narascajoce (privzeto) ali padajoce.
+// Vrne 400, če je cena negativna ali cenaOd > cenaDo ali če je kriterij/smer neveljavna.
+// ---------------------------------------------------------
+app.MapGet("/knjige", (string? q, string? zanr, decimal? cenaOd, decimal? cenaDo,
+                       bool? naZalogi, string? razvrsti, string? smer) =>
+{
+    var (uspeh, sporocilo, knjige) = Katalog.Poisci(q, zanr, cenaOd, cenaDo, naZalogi ?? false, razvrsti, smer);
+    if (!uspeh) return Results.BadRequest(sporocilo);
+
+    return Results.Ok(new
+    {
+        stevilo = knjige!.Count,
+        sporocilo = string.IsNullOrEmpty(sporocilo) ? null : sporocilo,
+        knjige
+    });
+});
 
 app.Run();
 

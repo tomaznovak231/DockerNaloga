@@ -993,6 +993,338 @@
       }
     },
     {
+      "name": "UZ14 - Filtriranje - Brez filtrov (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor vsebuje seznam knjig in njihovo število', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.knjige).to.be.an('array');",
+              "    pm.expect(json.stevilo).to.eql(json.knjige.length);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Žanr brez zadetkov (200 prazen seznam)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Prazen seznam in obvestilo, da ni zadetkov', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.knjige).to.be.an('array').that.is.empty;",
+              "    pm.expect(json.stevilo).to.eql(0);",
+              "    pm.expect(json.sporocilo).to.include('Ni zadetkov');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?zanr=NeobstojecZanrXYZ999",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "zanr", "value": "NeobstojecZanrXYZ999" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Kombinacija filtrov (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Vse knjige ustrezajo žanru, razponu cene in zalogi', function () {",
+              "    pm.response.json().knjige.forEach(function (k) {",
+              "        pm.expect(k.zanr.toLowerCase()).to.eql('tehnika');",
+              "        pm.expect(k.cena).to.be.within(1, 100);",
+              "        pm.expect(k.naZalogi).to.be.true;",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?zanr=Tehnika&cenaOd=1&cenaDo=100&naZalogi=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "zanr", "value": "Tehnika" },
+            { "key": "cenaOd", "value": "1" },
+            { "key": "cenaDo", "value": "100" },
+            { "key": "naZalogi", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Najmanjša cena večja od največje (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za cenaOd večji od cenaDo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da je najmanjša cena prevelika', function () {",
+              "    pm.expect(pm.response.text()).to.include('Najmanj');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?cenaOd=50&cenaDo=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "cenaOd", "value": "50" },
+            { "key": "cenaDo", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Negativna cena (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za negativno ceno', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da cena ne sme biti negativna', function () {",
+              "    pm.expect(pm.response.text()).to.include('negativna');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?cenaOd=-5",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "cenaOd", "value": "-5" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Po ceni padajoče (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Cene si sledijo od najvišje do najnižje', function () {",
+              "    const vrednosti = pm.response.json().knjige.map(k => (x => x)(k.cena));",
+              "    for (let i = 1; i < vrednosti.length; i++) {",
+              "        pm.expect(vrednosti[i - 1] >= vrednosti[i]).to.be.true;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=cena&smer=padajoce",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "cena" },
+            { "key": "smer", "value": "padajoce" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Po naslovu naraščajoče (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Naslovi si sledijo po abecedi', function () {",
+              "    const vrednosti = pm.response.json().knjige.map(k => k => k.naslov.toLowerCase());",
+              "    for (let i = 1; i < vrednosti.length; i++) {",
+              "        pm.expect(vrednosti[i - 1] <= vrednosti[i]).to.be.true;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=naslov&smer=narascajoce",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "naslov" },
+            { "key": "smer", "value": "narascajoce" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Po oceni padajoče (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Ocene si sledijo od najvišje do najnižje', function () {",
+              "    const vrednosti = pm.response.json().knjige.map(k => (x => x)(k.povprecnaOcena));",
+              "    for (let i = 1; i < vrednosti.length; i++) {",
+              "        pm.expect(vrednosti[i - 1] >= vrednosti[i]).to.be.true;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=ocena&smer=padajoce",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "ocena" },
+            { "key": "smer", "value": "padajoce" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Neveljaven kriterij (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neznan kriterij', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo našteje dovoljene kriterije', function () {",
+              "    pm.expect(pm.response.text()).to.include('naslov, cena');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=barva",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "barva" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Neveljavna smer (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neznano smer', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo našteje dovoljeni smeri', function () {",
+              "    pm.expect(pm.response.text()).to.include('narascajoce');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?smer=navzgor",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "smer", "value": "navzgor" }
+          ]
+        }
+      }
+    },
+    {
       "name": "UZ3 - Odjava - Uspeh (200)",
       "event": [
         {
