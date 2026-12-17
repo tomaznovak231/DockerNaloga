@@ -16,6 +16,7 @@ public class TestPriprava
         Uporabnik.Inicializiraj();
         Kosarica.Inicializiraj();
         Ocene.Inicializiraj();
+        Gradiva.Inicializiraj();
 
         using var povezava = new SqliteConnection(Uporabnik.Povezava);
         povezava.Open();

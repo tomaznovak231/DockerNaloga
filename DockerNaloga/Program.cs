@@ -21,6 +21,7 @@ Uporabnik.Povezava = builder.Configuration.GetConnectionString("Default")
 Uporabnik.Inicializiraj();
 Kosarica.Inicializiraj();
 Ocene.Inicializiraj();
+Gradiva.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
@@ -409,6 +410,68 @@ app.MapGet("/knjige", (string? q, string? zanr, decimal? cenaOd, decimal? cenaDo
         knjige
     });
 });
+
+
+// ---------------------------------------------------------
+// UZ16 NALAGANJE LASTNIH GRADIV
+// Zahtevek je multipart/form-data z datoteko (npr. polje "datoteka").
+// Dovoljeno: .pdf, .doc, .docx, .ppt, .pptx, .xls, .xlsx, .txt, .odt do 50 MB. Vse ostalo (npr. .exe) vrne 400.
+// ---------------------------------------------------------
+app.MapPost("/gradiva", async (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    Gradiva.DovoliVelikoTelo(ctx);
+    if (!ctx.Request.HasFormContentType)
+        return Results.BadRequest("Datoteko pošljite kot multipart/form-data.");
+
+    var forma = await ctx.Request.ReadFormAsync();
+    var datoteka = forma.Files.FirstOrDefault();
+    if (datoteka == null) return Results.BadRequest("Datoteka manjka.");
+
+    var napaka = Gradiva.Preveri(datoteka.FileName, datoteka.Length);
+    if (napaka != null) return Results.BadRequest(napaka);
+
+    using var pomnilnik = new MemoryStream();
+    await datoteka.CopyToAsync(pomnilnik);
+
+    var (uspeh, sporocilo, gradivoId) = Gradiva.Shrani(id.Value, datoteka.FileName, pomnilnik.ToArray());
+    return uspeh ? Results.Ok(new { sporocilo, gradivoId }) : Results.BadRequest(sporocilo);
+});
+
+// Moja gradiva (brez vsebine datotek)
+app.MapGet("/gradiva", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    return Results.Ok(Gradiva.Pregled(id.Value));
+});
+
+// Prenos lastnega gradiva (tuje ali neobstoječe vrne 404)
+app.MapGet("/gradiva/{gradivoId}", (int gradivoId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var gradivo = Gradiva.Najdi(id.Value, gradivoId);
+    if (gradivo == null) return Results.NotFound("Gradivo ne obstaja.");
+
+    return Results.File(gradivo.Value.vsebina, "application/octet-stream", gradivo.Value.ime);
+});
+
+// Brisanje lastnega gradiva
+app.MapDelete("/gradiva/{gradivoId}", (int gradivoId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    return Gradiva.Izbrisi(id.Value, gradivoId)
+        ? Results.Ok("Gradivo izbrisano.")
+        : Results.NotFound("Gradivo ne obstaja.");
+});
+
 
 app.Run();
 

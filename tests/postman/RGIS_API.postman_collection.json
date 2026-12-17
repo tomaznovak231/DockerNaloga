@@ -1325,6 +1325,211 @@
       }
     },
     {
+      "name": "UZ16 - Nalaganje gradiv - Brez datoteke (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 če zahtevek ne vsebuje datoteke', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da datoteka manjka', function () {",
+              "    pm.expect(pm.response.text()).to.include('Datoteka manjka');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "opis", "value": "Zahtevek brez datoteke", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Nalaganje gradiv - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor vsebuje Id naloženega gradiva', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.gradivoId).to.be.a('number');",
+              "    pm.collectionVariables.set('gradivoId', json.gradivoId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "datoteka", "type": "file", "src": "tests/postman/testno-gradivo.txt" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Pregled gradiv - Seznam vsebuje naloženo datoteko (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Seznam vsebuje naloženo datoteko', function () {",
+              "    const id = Number(pm.collectionVariables.get('gradivoId'));",
+              "    const gradivo = pm.response.json().find(g => g.id === id);",
+              "    pm.expect(gradivo).to.exist;",
+              "    pm.expect(gradivo.ime).to.eql('testno-gradivo.txt');",
+              "    pm.expect(gradivo.velikost).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Prenos gradiva - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Prenesena datoteka ima enako vsebino kot naložena', function () {",
+              "    pm.expect(pm.response.text()).to.include('Testno gradivo za funkcionalne teste.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "{{gradivoId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Prenos gradiva - Neobstoječe gradivo (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječe gradivo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Brisanje gradiva - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "{{gradivoId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Brisanje gradiva - Že izbrisano gradivo (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za že izbrisano gradivo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "{{gradivoId}}"]
+        }
+      }
+    },
+    {
       "name": "UZ3 - Odjava - Uspeh (200)",
       "event": [
         {
@@ -1623,6 +1828,112 @@
           "raw": "{{baseUrl}}/komentarji/1",
           "host": ["{{baseUrl}}"],
           "path": ["komentarji", "1"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Nalaganje gradiv - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "datoteka", "type": "file", "src": "tests/postman/testno-gradivo.txt" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Pregled gradiv - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Prenos gradiva - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "1"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Brisanje gradiva - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "1"]
         }
       }
     },
