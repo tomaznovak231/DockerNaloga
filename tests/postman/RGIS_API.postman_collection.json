@@ -67,7 +67,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -75,8 +78,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/registracija",
-          "host": ["{{baseUrl}}"],
-          "path": ["registracija"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registracija"
+          ]
         }
       }
     },
@@ -98,7 +105,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -106,8 +116,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/registracija",
-          "host": ["{{baseUrl}}"],
-          "path": ["registracija"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registracija"
+          ]
         }
       }
     },
@@ -129,7 +143,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -137,8 +154,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/registracija",
-          "host": ["{{baseUrl}}"],
-          "path": ["registracija"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registracija"
+          ]
         }
       }
     },
@@ -160,7 +181,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -168,8 +192,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/prijava",
-          "host": ["{{baseUrl}}"],
-          "path": ["prijava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prijava"
+          ]
         }
       }
     },
@@ -198,7 +226,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -206,8 +237,200 @@
         },
         "url": {
           "raw": "{{baseUrl}}/prijava",
-          "host": ["{{baseUrl}}"],
-          "path": ["prijava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prijava"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ8 - Pregled izposoj - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - pregled izposoj', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor za pregled izposoj je seznam', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/izposoje",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "izposoje"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ8 - Pregled opomnikov - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - opomniki', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor za opomniki je seznam', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/opomniki/roki",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "opomniki",
+            "roki"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Pregled seznama želim prebrati - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - seznam želim prebrati', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor za seznam želim prebrati je seznam', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-zelim-prebrati",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-zelim-prebrati"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Dodajanje neobstoječe knjige na seznam (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-zelim-prebrati/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-zelim-prebrati",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Odstranjevanje neobstoječega vnosa s seznama (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ vnos', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-zelim-prebrati/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-zelim-prebrati",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ9 - Podaljšanje neobstoječe izposoje (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo izposojo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/izposoje/999999/podaljsaj",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "izposoje",
+            "999999",
+            "podaljsaj"
+          ]
         }
       }
     },
@@ -236,8 +459,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -262,7 +489,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -270,8 +500,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -293,7 +527,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -301,8 +538,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -324,7 +565,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -332,8 +576,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ]
         }
       }
     },
@@ -360,10 +608,18 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/iskanje?q={{searchTerm}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "iskanje"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "iskanje"
+          ],
           "query": [
-            { "key": "q", "value": "{{searchTerm}}" }
+            {
+              "key": "q",
+              "value": "{{searchTerm}}"
+            }
           ]
         }
       }
@@ -392,10 +648,18 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/iskanje?q=NeobstojecaKnjigaXYZ999",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "iskanje"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "iskanje"
+          ],
           "query": [
-            { "key": "q", "value": "NeobstojecaKnjigaXYZ999" }
+            {
+              "key": "q",
+              "value": "NeobstojecaKnjigaXYZ999"
+            }
           ]
         }
       }
@@ -420,8 +684,14 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/999999/izposoja",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "999999", "izposoja"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "izposoja"
+          ]
         }
       }
     },
@@ -1552,8 +1822,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/odjava",
-          "host": ["{{baseUrl}}"],
-          "path": ["odjava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odjava"
+          ]
         }
       }
     },
@@ -1577,8 +1851,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -1958,7 +2236,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1966,8 +2247,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/ponastavitev-gesla",
-          "host": ["{{baseUrl}}"],
-          "path": ["ponastavitev-gesla"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ponastavitev-gesla"
+          ]
         }
       }
     },
@@ -1989,7 +2274,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1997,8 +2285,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/ponastavitev-gesla",
-          "host": ["{{baseUrl}}"],
-          "path": ["ponastavitev-gesla"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ponastavitev-gesla"
+          ]
         }
       }
     },
@@ -2020,7 +2312,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -2028,8 +2323,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/prijava",
-          "host": ["{{baseUrl}}"],
-          "path": ["prijava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prijava"
+          ]
         }
       }
     },
@@ -2051,7 +2350,10 @@
       "request": {
         "method": "DELETE",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -2059,8 +2361,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/racun",
-          "host": ["{{baseUrl}}"],
-          "path": ["racun"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "racun"
+          ]
         }
       }
     },
@@ -2085,7 +2391,10 @@
       "request": {
         "method": "DELETE",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -2093,8 +2402,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/racun",
-          "host": ["{{baseUrl}}"],
-          "path": ["racun"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "racun"
+          ]
         }
       }
     }
