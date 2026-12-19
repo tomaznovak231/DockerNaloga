@@ -20,6 +20,8 @@ Uporabnik.Povezava = builder.Configuration.GetConnectionString("Default")
 
 Uporabnik.Inicializiraj();
 Kosarica.Inicializiraj();
+Ocene.Inicializiraj();
+Gradiva.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
@@ -314,6 +316,163 @@ app.MapPost("/knjige/{knjigaId}/izposoja", (int knjigaId, HttpContext ctx) =>
     return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
 });
 
+// Pretvori kodo iz razreda Ocene (200, 403, 404, drugo = 400) v odgovor API-ja.
+static IResult OdgovorKomentar(int koda, string sporocilo) => koda switch
+{
+    200 => Results.Ok(sporocilo),
+    403 => Results.StatusCode(403),
+    404 => Results.NotFound(sporocilo),
+    _ => Results.BadRequest(sporocilo)
+};
+
+// ---------------------------------------------------------
+// UZ17 OCENJEVANJE KNJIG: ocena 1 do 5. Ponovna ocena posodobi staro.
+// Telo zahtevka (JSON): vrednost
+// ---------------------------------------------------------
+app.MapPost("/knjige/{knjigaId}/ocena", (int knjigaId, OcenaDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo) = Ocene.Oceni(id.Value, knjigaId, d.Vrednost);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+// Povprečna ocena in število ocen (javno, prijava ni potrebna)
+app.MapGet("/knjige/{knjigaId}/ocena", (int knjigaId) =>
+{
+    if (!Ocene.KnjigaObstaja(knjigaId)) return Results.NotFound("Knjiga ne obstaja.");
+
+    var (povprecje, stevilo) = Ocene.PovprecnaOcena(knjigaId);
+    return Results.Ok(new { povprecje, stevilo });
+});
+
+// ---------------------------------------------------------
+// UZ18 KOMENTIRANJE KNJIG: komentar dolžine 1 do 500 znakov.
+// Telo zahtevka (JSON): besedilo
+// ---------------------------------------------------------
+app.MapPost("/knjige/{knjigaId}/komentarji", (int knjigaId, KomentarDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (uspeh, sporocilo, komentarId) = Ocene.DodajKomentar(id.Value, knjigaId, d.Besedilo);
+    return uspeh ? Results.Ok(new { sporocilo, komentarId }) : Results.BadRequest(sporocilo);
+});
+
+// Seznam komentarjev knjige (javno), najnovejši prvi
+app.MapGet("/knjige/{knjigaId}/komentarji", (int knjigaId) =>
+{
+    var komentarji = Ocene.PregledKomentarjev(knjigaId);
+    return komentarji == null ? Results.NotFound("Knjiga ne obstaja.") : Results.Ok(komentarji);
+});
+
+// ---------------------------------------------------------
+// UZ19 UREJANJE KOMENTARJEV: samo lasten komentar (tuj vrne 403).
+// Telo zahtevka (JSON): besedilo
+// ---------------------------------------------------------
+app.MapPut("/komentarji/{komentarId}", (int komentarId, KomentarDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (koda, sporocilo) = Ocene.UrediKomentar(id.Value, komentarId, d.Besedilo);
+    return OdgovorKomentar(koda, sporocilo);
+});
+
+// BRISANJE KOMENTARJA: lastnik ali zaposleni
+app.MapDelete("/komentarji/{komentarId}", (int komentarId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var (koda, sporocilo) = Ocene.IzbrisiKomentar(id.Value, komentarId, Kosarica.JeZaposleni(id.Value));
+    return OdgovorKomentar(koda, sporocilo);
+});
+
+// ---------------------------------------------------------
+// UZ14 FILTRIRANJE in UZ15 RAZVRŠČANJE KNJIG (javno, prijava ni potrebna)
+// Vsi parametri v naslovu so neobvezni, npr.:
+//   GET /knjige?zanr=Roman&cenaOd=5&cenaDo=20&naZalogi=true&razvrsti=cena&smer=padajoce
+// razvrsti: naslov (privzeto), cena, ocena, leto. smer: narascajoce (privzeto) ali padajoce.
+// Vrne 400, če je cena negativna ali cenaOd > cenaDo ali če je kriterij/smer neveljavna.
+// ---------------------------------------------------------
+app.MapGet("/knjige", (string? q, string? zanr, decimal? cenaOd, decimal? cenaDo,
+                       bool? naZalogi, string? razvrsti, string? smer) =>
+{
+    var (uspeh, sporocilo, knjige) = Katalog.Poisci(q, zanr, cenaOd, cenaDo, naZalogi ?? false, razvrsti, smer);
+    if (!uspeh) return Results.BadRequest(sporocilo);
+
+    return Results.Ok(new
+    {
+        stevilo = knjige!.Count,
+        sporocilo = string.IsNullOrEmpty(sporocilo) ? null : sporocilo,
+        knjige
+    });
+});
+
+
+// ---------------------------------------------------------
+// UZ16 NALAGANJE LASTNIH GRADIV
+// Zahtevek je multipart/form-data z datoteko (npr. polje "datoteka").
+// Dovoljeno: .pdf, .doc, .docx, .ppt, .pptx, .xls, .xlsx, .txt, .odt do 50 MB. Vse ostalo (npr. .exe) vrne 400.
+// ---------------------------------------------------------
+app.MapPost("/gradiva", async (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    Gradiva.DovoliVelikoTelo(ctx);
+    if (!ctx.Request.HasFormContentType)
+        return Results.BadRequest("Datoteko pošljite kot multipart/form-data.");
+
+    var forma = await ctx.Request.ReadFormAsync();
+    var datoteka = forma.Files.FirstOrDefault();
+    if (datoteka == null) return Results.BadRequest("Datoteka manjka.");
+
+    var napaka = Gradiva.Preveri(datoteka.FileName, datoteka.Length);
+    if (napaka != null) return Results.BadRequest(napaka);
+
+    using var pomnilnik = new MemoryStream();
+    await datoteka.CopyToAsync(pomnilnik);
+
+    var (uspeh, sporocilo, gradivoId) = Gradiva.Shrani(id.Value, datoteka.FileName, pomnilnik.ToArray());
+    return uspeh ? Results.Ok(new { sporocilo, gradivoId }) : Results.BadRequest(sporocilo);
+});
+
+// Moja gradiva (brez vsebine datotek)
+app.MapGet("/gradiva", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    return Results.Ok(Gradiva.Pregled(id.Value));
+});
+
+// Prenos lastnega gradiva (tuje ali neobstoječe vrne 404)
+app.MapGet("/gradiva/{gradivoId}", (int gradivoId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    var gradivo = Gradiva.Najdi(id.Value, gradivoId);
+    if (gradivo == null) return Results.NotFound("Gradivo ne obstaja.");
+
+    return Results.File(gradivo.Value.vsebina, "application/octet-stream", gradivo.Value.ime);
+});
+
+// Brisanje lastnega gradiva
+app.MapDelete("/gradiva/{gradivoId}", (int gradivoId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+
+    return Gradiva.Izbrisi(id.Value, gradivoId)
+        ? Results.Ok("Gradivo izbrisano.")
+        : Results.NotFound("Gradivo ne obstaja.");
+});
+
+
 app.Run();
 
 // DTO-ji so preprosti razredi za podatke, ki jih odjemalec pošlje v JSON telesu zahtevka.
@@ -329,3 +488,6 @@ record VnosKnjigeDto(
     string Naslov, string Avtor, string? Zanr, int? Leto,
     string? Opis, decimal Cena, string? Slika,
     int KosovNakup = 0, int KosovIzposoja = 0);
+
+record OcenaDto(int Vrednost);
+record KomentarDto(string? Besedilo);

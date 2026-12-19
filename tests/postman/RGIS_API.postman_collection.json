@@ -67,7 +67,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -75,8 +78,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/registracija",
-          "host": ["{{baseUrl}}"],
-          "path": ["registracija"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registracija"
+          ]
         }
       }
     },
@@ -98,7 +105,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -106,8 +116,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/registracija",
-          "host": ["{{baseUrl}}"],
-          "path": ["registracija"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registracija"
+          ]
         }
       }
     },
@@ -129,7 +143,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -137,8 +154,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/registracija",
-          "host": ["{{baseUrl}}"],
-          "path": ["registracija"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registracija"
+          ]
         }
       }
     },
@@ -160,7 +181,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -168,8 +192,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/prijava",
-          "host": ["{{baseUrl}}"],
-          "path": ["prijava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prijava"
+          ]
         }
       }
     },
@@ -198,7 +226,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -206,8 +237,200 @@
         },
         "url": {
           "raw": "{{baseUrl}}/prijava",
-          "host": ["{{baseUrl}}"],
-          "path": ["prijava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prijava"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ8 - Pregled izposoj - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - pregled izposoj', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor za pregled izposoj je seznam', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/izposoje",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "izposoje"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ8 - Pregled opomnikov - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - opomniki', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor za opomniki je seznam', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/opomniki/roki",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "opomniki",
+            "roki"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Pregled seznama želim prebrati - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - seznam želim prebrati', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor za seznam želim prebrati je seznam', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-zelim-prebrati",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-zelim-prebrati"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Dodajanje neobstoječe knjige na seznam (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-zelim-prebrati/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-zelim-prebrati",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ6 - Odstranjevanje neobstoječega vnosa s seznama (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ vnos', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-zelim-prebrati/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-zelim-prebrati",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ9 - Podaljšanje neobstoječe izposoje (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo izposojo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/izposoje/999999/podaljsaj",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "izposoje",
+            "999999",
+            "podaljsaj"
+          ]
         }
       }
     },
@@ -236,8 +459,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -262,7 +489,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -270,8 +500,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -293,7 +527,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -301,8 +538,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/profil",
-          "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
         }
       }
     },
@@ -324,7 +565,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -332,8 +576,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ]
         }
       }
     },
@@ -360,10 +608,18 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/iskanje?q={{searchTerm}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "iskanje"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "iskanje"
+          ],
           "query": [
-            { "key": "q", "value": "{{searchTerm}}" }
+            {
+              "key": "q",
+              "value": "{{searchTerm}}"
+            }
           ]
         }
       }
@@ -392,10 +648,18 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/iskanje?q=NeobstojecaKnjigaXYZ999",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "iskanje"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "iskanje"
+          ],
           "query": [
-            { "key": "q", "value": "NeobstojecaKnjigaXYZ999" }
+            {
+              "key": "q",
+              "value": "NeobstojecaKnjigaXYZ999"
+            }
           ]
         }
       }
@@ -420,8 +684,1118 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/999999/izposoja",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "izposoja"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ11 - Pregled košarice - Prazna košarica (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Nova košarica nima postavk in je skupaj 0', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.postavke).to.be.an('array').that.is.empty;",
+              "    pm.expect(json.skupaj).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
           "host": ["{{baseUrl}}"],
-          "path": ["knjige", "999999", "izposoja"]
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Količina 0 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri količini 0', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da mora biti količina vsaj 1', function () {",
+              "    pm.expect(pm.response.text()).to.include('vsaj 1');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"knjigaId\": {{bookId}},\n  \"kolicina\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"knjigaId\": 999999,\n  \"kolicina\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ11 - Pregled košarice - Odstranitev knjige, ki ni v košarici (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za knjigo, ki ni v košarici', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Sporočilo pove, da knjige ni v košarici', function () {",
+              "    pm.expect(pm.response.text()).to.include('ni v košarici');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kosarica/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Zaključek naročila s prazno košarico (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri prazni košarici', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da je košarica prazna', function () {",
+              "    pm.expect(pm.response.text()).to.include('prazna');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo"]
+        }
+      }
+    },
+    {
+      "name": "UZ13 - Preklic naročila - Neobstoječe naročilo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječe naročilo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da naročilo ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo/999999/preklic",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo", "999999", "preklic"]
+        }
+      }
+    },
+    {
+      "name": "UZ12 - Brisanje knjig - Nepooblaščen uporabnik (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Ocena 0 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri oceni 0', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () {",
+              "    pm.expect(pm.response.text()).to.include('od 1 do 5');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Ocena 6 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri oceni 6', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () {",
+              "    pm.expect(pm.response.text()).to.include('od 1 do 5');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 6\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Povprečna ocena neobstoječe knjige (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Prazen komentar (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri praznem komentarju', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () {",
+              "    pm.expect(pm.response.text()).to.include('prazen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"   \"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Komentar nad 500 znakov (400)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Komentar z 501 znaki (meja je 500).",
+              "pm.collectionVariables.set('dolgKomentar', 'a'.repeat(501));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri komentarju z 501 znaki', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da je komentar predolg', function () {",
+              "    pm.expect(pm.response.text()).to.include('predolg');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"{{dolgKomentar}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Neobstoječa knjiga (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Testni komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Komentarji neobstoječe knjige (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječo knjigo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "999999", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Urejanje komentarjev - Neobstoječ komentar (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ komentar', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Sporočilo pove, da komentar ne obstaja', function () {",
+              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Popravljen komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Urejanje komentarjev - Prazno besedilo (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri praznem besedilu', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () {",
+              "    pm.expect(pm.response.text()).to.include('prazen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Brisanje komentarjev - Neobstoječ komentar (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ komentar', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Brez filtrov (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor vsebuje seznam knjig in njihovo število', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.knjige).to.be.an('array');",
+              "    pm.expect(json.stevilo).to.eql(json.knjige.length);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Žanr brez zadetkov (200 prazen seznam)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Prazen seznam in obvestilo, da ni zadetkov', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.knjige).to.be.an('array').that.is.empty;",
+              "    pm.expect(json.stevilo).to.eql(0);",
+              "    pm.expect(json.sporocilo).to.include('Ni zadetkov');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?zanr=NeobstojecZanrXYZ999",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "zanr", "value": "NeobstojecZanrXYZ999" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Kombinacija filtrov (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Vse knjige ustrezajo žanru, razponu cene in zalogi', function () {",
+              "    pm.response.json().knjige.forEach(function (k) {",
+              "        pm.expect(k.zanr.toLowerCase()).to.eql('tehnika');",
+              "        pm.expect(k.cena).to.be.within(1, 100);",
+              "        pm.expect(k.naZalogi).to.be.true;",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?zanr=Tehnika&cenaOd=1&cenaDo=100&naZalogi=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "zanr", "value": "Tehnika" },
+            { "key": "cenaOd", "value": "1" },
+            { "key": "cenaDo", "value": "100" },
+            { "key": "naZalogi", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Najmanjša cena večja od največje (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za cenaOd večji od cenaDo', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da je najmanjša cena prevelika', function () {",
+              "    pm.expect(pm.response.text()).to.include('Najmanj');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?cenaOd=50&cenaDo=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "cenaOd", "value": "50" },
+            { "key": "cenaDo", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ14 - Filtriranje - Negativna cena (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za negativno ceno', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da cena ne sme biti negativna', function () {",
+              "    pm.expect(pm.response.text()).to.include('negativna');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?cenaOd=-5",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "cenaOd", "value": "-5" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Po ceni padajoče (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Cene si sledijo od najvišje do najnižje', function () {",
+              "    const vrednosti = pm.response.json().knjige.map(k => (x => x)(k.cena));",
+              "    for (let i = 1; i < vrednosti.length; i++) {",
+              "        pm.expect(vrednosti[i - 1] >= vrednosti[i]).to.be.true;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=cena&smer=padajoce",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "cena" },
+            { "key": "smer", "value": "padajoce" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Po naslovu naraščajoče (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Naslovi si sledijo po abecedi', function () {",
+              "    const vrednosti = pm.response.json().knjige.map(k => k => k.naslov.toLowerCase());",
+              "    for (let i = 1; i < vrednosti.length; i++) {",
+              "        pm.expect(vrednosti[i - 1] <= vrednosti[i]).to.be.true;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=naslov&smer=narascajoce",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "naslov" },
+            { "key": "smer", "value": "narascajoce" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Po oceni padajoče (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Ocene si sledijo od najvišje do najnižje', function () {",
+              "    const vrednosti = pm.response.json().knjige.map(k => (x => x)(k.povprecnaOcena));",
+              "    for (let i = 1; i < vrednosti.length; i++) {",
+              "        pm.expect(vrednosti[i - 1] >= vrednosti[i]).to.be.true;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=ocena&smer=padajoce",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "ocena" },
+            { "key": "smer", "value": "padajoce" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Neveljaven kriterij (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neznan kriterij', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo našteje dovoljene kriterije', function () {",
+              "    pm.expect(pm.response.text()).to.include('naslov, cena');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?razvrsti=barva",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "razvrsti", "value": "barva" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ15 - Razvrščanje - Neveljavna smer (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neznano smer', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo našteje dovoljeni smeri', function () {",
+              "    pm.expect(pm.response.text()).to.include('narascajoce');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige?smer=navzgor",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige"],
+          "query": [
+            { "key": "smer", "value": "navzgor" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Nalaganje gradiv - Brez datoteke (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 če zahtevek ne vsebuje datoteke', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Sporočilo pove, da datoteka manjka', function () {",
+              "    pm.expect(pm.response.text()).to.include('Datoteka manjka');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "opis", "value": "Zahtevek brez datoteke", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Nalaganje gradiv - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Odgovor vsebuje Id naloženega gradiva', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.gradivoId).to.be.a('number');",
+              "    pm.collectionVariables.set('gradivoId', json.gradivoId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "datoteka", "type": "file", "src": "tests/postman/testno-gradivo.txt" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Pregled gradiv - Seznam vsebuje naloženo datoteko (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Seznam vsebuje naloženo datoteko', function () {",
+              "    const id = Number(pm.collectionVariables.get('gradivoId'));",
+              "    const gradivo = pm.response.json().find(g => g.id === id);",
+              "    pm.expect(gradivo).to.exist;",
+              "    pm.expect(gradivo.ime).to.eql('testno-gradivo.txt');",
+              "    pm.expect(gradivo.velikost).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Prenos gradiva - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Prenesena datoteka ima enako vsebino kot naložena', function () {",
+              "    pm.expect(pm.response.text()).to.include('Testno gradivo za funkcionalne teste.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "{{gradivoId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Prenos gradiva - Neobstoječe gradivo (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječe gradivo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "999999"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Brisanje gradiva - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "{{gradivoId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Brisanje gradiva - Že izbrisano gradivo (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za že izbrisano gradivo', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "{{gradivoId}}"]
         }
       }
     },
@@ -448,8 +1822,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/odjava",
-          "host": ["{{baseUrl}}"],
-          "path": ["odjava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odjava"
+          ]
         }
       }
     },
@@ -473,8 +1851,367 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/profil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "profil"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Dodajanje v košarico brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"knjigaId\": {{bookId}},\n  \"kolicina\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
           "host": ["{{baseUrl}}"],
-          "path": ["profil"]
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ11 - Pregled košarice - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kosarica",
+          "host": ["{{baseUrl}}"],
+          "path": ["kosarica"]
+        }
+      }
+    },
+    {
+      "name": "UZ10 - Nakup knjig - Zaključek naročila brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo"]
+        }
+      }
+    },
+    {
+      "name": "UZ13 - Preklic naročila - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/narocilo/1/preklic",
+          "host": ["{{baseUrl}}"],
+          "path": ["narocilo", "1", "preklic"]
+        }
+      }
+    },
+    {
+      "name": "UZ12 - Brisanje knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}"]
+        }
+      }
+    },
+    {
+      "name": "UZ17 - Ocenjevanje knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vrednost\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "ocena"]
+        }
+      }
+    },
+    {
+      "name": "UZ18 - Komentiranje knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Testni komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
+          "host": ["{{baseUrl}}"],
+          "path": ["knjige", "{{bookId}}", "komentarji"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Urejanje komentarjev - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"besedilo\": \"Popravljen komentar\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "1"]
+        }
+      }
+    },
+    {
+      "name": "UZ19 - Brisanje komentarjev - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/komentarji/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["komentarji", "1"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Nalaganje gradiv - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "datoteka", "type": "file", "src": "tests/postman/testno-gradivo.txt" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Pregled gradiv - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Prenos gradiva - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "1"]
+        }
+      }
+    },
+    {
+      "name": "UZ16 - Brisanje gradiva - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/gradiva/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["gradiva", "1"]
         }
       }
     },
@@ -499,7 +2236,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -507,8 +2247,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/ponastavitev-gesla",
-          "host": ["{{baseUrl}}"],
-          "path": ["ponastavitev-gesla"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ponastavitev-gesla"
+          ]
         }
       }
     },
@@ -530,7 +2274,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -538,8 +2285,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/ponastavitev-gesla",
-          "host": ["{{baseUrl}}"],
-          "path": ["ponastavitev-gesla"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ponastavitev-gesla"
+          ]
         }
       }
     },
@@ -561,7 +2312,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -569,8 +2323,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/prijava",
-          "host": ["{{baseUrl}}"],
-          "path": ["prijava"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prijava"
+          ]
         }
       }
     },
@@ -592,7 +2350,10 @@
       "request": {
         "method": "DELETE",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -600,8 +2361,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/racun",
-          "host": ["{{baseUrl}}"],
-          "path": ["racun"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "racun"
+          ]
         }
       }
     },
@@ -626,7 +2391,10 @@
       "request": {
         "method": "DELETE",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -634,8 +2402,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/racun",
-          "host": ["{{baseUrl}}"],
-          "path": ["racun"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "racun"
+          ]
         }
       }
     }
