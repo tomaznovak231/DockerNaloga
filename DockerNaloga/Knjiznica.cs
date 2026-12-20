@@ -5,6 +5,55 @@ namespace DockerNaloga;
 
 public static class Knjiznica
 {
+    // Ustvari tabele, ki jih uporablja knjižnični del aplikacije.
+    public static void Inicializiraj()
+    {
+        using var povezava = Odpri();
+        using var ukaz = new SqliteCommand(@"
+            CREATE TABLE IF NOT EXISTS Seznam (
+                id_seznam INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                KnjigaId INTEGER NOT NULL,
+                Tip TEXT NOT NULL,
+                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE,
+                FOREIGN KEY (KnjigaId) REFERENCES Knjiga(Id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS Rezervacija (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                KnjigaId INTEGER NOT NULL,
+                Datum TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+                Status TEXT NOT NULL DEFAULT 'aktivna',
+                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE,
+                FOREIGN KEY (KnjigaId) REFERENCES Knjiga(Id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS NastavitveObvestil (
+                id_obvestilo INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL UNIQUE,
+                OpomnikRoka INTEGER NOT NULL DEFAULT 1,
+                Priporocila INTEGER NOT NULL DEFAULT 1,
+                Rezervacije INTEGER NOT NULL DEFAULT 1,
+                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS OdkupKnjige (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                Naslov TEXT NOT NULL,
+                Avtor TEXT NOT NULL,
+                Zanr TEXT,
+                Leto INTEGER,
+                Opis TEXT,
+                Slika TEXT,
+                OcenjenaVrednost REAL,
+                Status TEXT NOT NULL DEFAULT 'oddana',
+                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE
+            );", povezava);
+        ukaz.ExecuteNonQuery();
+    }
+
     private static SqliteConnection Odpri()
     {
         var povezava = new SqliteConnection(Uporabnik.Povezava);
@@ -252,6 +301,24 @@ public static class Knjiznica
         if (podaljsano)
         {
             return (false, "Rok izposoje je bil že podaljšan.");
+        }
+
+        // Podaljšanje ni dovoljeno, če je knjigo rezerviral drug uporabnik.
+        using (var preveriRezervacijo = new SqliteCommand(
+            @"SELECT COUNT(*)
+              FROM Rezervacija r
+              JOIN Izposoja i ON i.KnjigaId = r.KnjigaId
+              WHERE i.Id = @i
+                AND r.UporabnikId <> @u
+                AND r.Status = 'aktivna'", povezava))
+        {
+            preveriRezervacijo.Parameters.AddWithValue("@i", izposojaId);
+            preveriRezervacijo.Parameters.AddWithValue("@u", uporabnikId);
+
+            if (Convert.ToInt32(preveriRezervacijo.ExecuteScalar()) > 0)
+            {
+                return (false, "Roka ni mogoče podaljšati, ker je knjigo rezerviral drug uporabnik.");
+            }
         }
 
         using var ukaz = new SqliteCommand(
@@ -904,4 +971,67 @@ public static class Knjiznica
 
         return oddaneKnjige;
     }
+
+    // PREGLED SEZNAMA PREBRANIH KNJIG
+    public static List<object> PregledPrebranih(int uporabnikId)
+    {
+        var seznam = new List<object>();
+        using var povezava = Odpri();
+        using var ukaz = new SqliteCommand(
+            @"SELECT s.id_seznam, s.KnjigaId, k.Naslov, k.Avtor, k.Zanr, k.Leto
+              FROM Seznam s JOIN Knjiga k ON k.Id = s.KnjigaId
+              WHERE s.UporabnikId = @u AND s.Tip = 'prebrano'
+              ORDER BY s.id_seznam DESC", povezava);
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+        using var bralnik = ukaz.ExecuteReader();
+        while (bralnik.Read())
+        {
+            seznam.Add(new
+            {
+                SeznamId = bralnik.GetInt32(bralnik.GetOrdinal("id_seznam")),
+                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId")),
+                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
+                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
+                Zanr = bralnik.IsDBNull(bralnik.GetOrdinal("Zanr")) ? null : bralnik.GetString(bralnik.GetOrdinal("Zanr")),
+                Leto = bralnik.IsDBNull(bralnik.GetOrdinal("Leto")) ? (int?)null : Convert.ToInt32(bralnik["Leto"])
+            });
+        }
+        return seznam;
+    }
+
+    // DODAJANJE KNJIGE NA SEZNAM PREBRANIH
+    public static (bool Uspeh, string Sporocilo) DodajNaPrebrane(int uporabnikId, int knjigaId)
+    {
+        using var povezava = Odpri();
+        using (var preveri = new SqliteCommand("SELECT COUNT(*) FROM Knjiga WHERE Id = @k", povezava))
+        {
+            preveri.Parameters.AddWithValue("@k", knjigaId);
+            if (Convert.ToInt32(preveri.ExecuteScalar()) == 0) return (false, "Knjiga ne obstaja.");
+        }
+        using (var preveri = new SqliteCommand(
+            "SELECT COUNT(*) FROM Seznam WHERE UporabnikId = @u AND KnjigaId = @k AND Tip = 'prebrano'", povezava))
+        {
+            preveri.Parameters.AddWithValue("@u", uporabnikId);
+            preveri.Parameters.AddWithValue("@k", knjigaId);
+            if (Convert.ToInt32(preveri.ExecuteScalar()) > 0) return (false, "Knjiga je že na seznamu prebranih.");
+        }
+        using var ukaz = new SqliteCommand(
+            "INSERT INTO Seznam (UporabnikId, KnjigaId, Tip) VALUES (@u, @k, 'prebrano')", povezava);
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+        ukaz.Parameters.AddWithValue("@k", knjigaId);
+        ukaz.ExecuteNonQuery();
+        return (true, "Knjiga je dodana na seznam prebranih.");
+    }
+
+    // ODSTRANJEVANJE KNJIGE S SEZNAMA PREBRANIH
+    public static bool OdstraniIzPrebranih(int uporabnikId, int seznamId)
+    {
+        using var povezava = Odpri();
+        using var ukaz = new SqliteCommand(
+            "DELETE FROM Seznam WHERE id_seznam = @s AND UporabnikId = @u AND Tip = 'prebrano'", povezava);
+        ukaz.Parameters.AddWithValue("@s", seznamId);
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+        return ukaz.ExecuteNonQuery() > 0;
+    }
+
 }
