@@ -659,42 +659,42 @@ public static class Knjiznica
         return rezultat == null || Convert.ToBoolean(rezultat);
     }
 
-    // PREGLED KONTAKTNIH PODATKOV PODJETJA IN ZAPOSLENIH
-    public static object PregledKontaktov()
+// PREGLED KONTAKTNIH PODATKOV PODJETJA IN ZAPOSLENIH
+public static object PregledKontaktov()
+{
+    var zaposleni = new List<object>();
+
+    using var povezava = Odpri();
+    using var ukaz = new SqliteCommand(
+        @"SELECT Ime, Priimek, Email
+          FROM Uporabnik
+          WHERE Vloga = 'zaposleni'
+          ORDER BY Priimek, Ime",
+        povezava);
+
+    using var bralnik = ukaz.ExecuteReader();
+
+    while (bralnik.Read())
     {
-        var zaposleni = new List<object>();
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT Ime, Priimek, Email
-              FROM Uporabnik
-              WHERE Vloga IN ('zaposleni', 'administrator')
-              ORDER BY Priimek, Ime",
-            povezava);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
+        zaposleni.Add(new
         {
-            zaposleni.Add(new
-            {
-                Ime = bralnik.GetString(bralnik.GetOrdinal("Ime")),
-                Priimek = bralnik.GetString(bralnik.GetOrdinal("Priimek")),
-                Email = bralnik.GetString(bralnik.GetOrdinal("Email"))
-            });
-        }
-
-        return new
-        {
-            Podjetje = new
-            {
-                Ime = "Knjižnica d.o.o.",
-                Email = "info@primer.si",
-                Telefon = "+386 1 000 00 00"
-            },
-            Zaposleni = zaposleni
-        };
+            Ime = bralnik.GetString(bralnik.GetOrdinal("Ime")),
+            Priimek = bralnik.GetString(bralnik.GetOrdinal("Priimek")),
+            Email = bralnik.GetString(bralnik.GetOrdinal("Email"))
+        });
     }
+
+    return new
+    {
+        Podjetje = new
+        {
+            Ime = "Knjižnica d.o.o.",
+            Email = "info@primer.si",
+            Telefon = "+386 1 000 00 00"
+        },
+        Zaposleni = zaposleni
+    };
+}
 
     // PRIPOROČILA KNJIG GLEDE NA PREBRANE KNJIGE
     public static List<object> PriporocilaKnjig(int uporabnikId)
