@@ -22,7 +22,6 @@ Uporabnik.Inicializiraj();
 Kosarica.Inicializiraj();
 Ocene.Inicializiraj();
 Gradiva.Inicializiraj();
-KnjiznicaBaza.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
