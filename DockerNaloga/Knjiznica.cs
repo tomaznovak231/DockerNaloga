@@ -668,7 +668,7 @@ public static object PregledKontaktov()
     using var ukaz = new SqliteCommand(
         @"SELECT Ime, Priimek, Email
           FROM Uporabnik
-          WHERE Vloga = 'zaposleni'
+          WHERE Vloga IN ('zaposleni', 'administrator')
           ORDER BY Priimek, Ime",
         povezava);
 
