@@ -457,6 +457,31 @@ public class KnjiznicaTests
     }
 
     [TestMethod]
+    public void PodaljsajRok_NeDovoliPodaljsanjaCeJeKnjigaRezervirana()
+    {
+        int izposojaId = DodajIzposojo(DateTime.Today.AddDays(7));
+        int drugUporabnikId = DodajUporabnika("stranka");
+
+        using (var povezava = new SqliteConnection(Povezava))
+        {
+            povezava.Open();
+            using var ukaz = new SqliteCommand(
+                "INSERT INTO Rezervacija (UporabnikId, KnjigaId, Status) VALUES (@u, @k, 'aktivna')",
+                povezava);
+            ukaz.Parameters.AddWithValue("@u", drugUporabnikId);
+            ukaz.Parameters.AddWithValue("@k", _knjigaId);
+            ukaz.ExecuteNonQuery();
+        }
+
+        var rezultat = Knjiznica.PodaljsajRok(_uporabnikId, izposojaId);
+
+        Assert.IsFalse(rezultat.Uspeh);
+        Assert.AreEqual(
+            "Roka ni mogoče podaljšati, ker je knjigo rezerviral drug uporabnik.",
+            rezultat.Sporocilo);
+    }
+
+    [TestMethod]
     public void PodaljsajRok_NeDovoliDrugegaPodaljsanja()
     {
         int izposojaId = DodajIzposojo(DateTime.Today.AddDays(7));
@@ -1131,4 +1156,34 @@ public class KnjiznicaTests
             "oddana",
             Lastnost(rezultat[0], "Status"));
     }
+
+    // ----- SEZNAM PREBRANIH KNJIG -----
+
+    [TestMethod]
+    public void DodajNaPrebrane_DodaKnjigo()
+    {
+        var rezultat = Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        Assert.IsTrue(rezultat.Uspeh);
+        Assert.AreEqual(1, Knjiznica.PregledPrebranih(_uporabnikId).Count);
+    }
+
+    [TestMethod]
+    public void DodajNaPrebrane_PrepreciPodvojenoKnjigo()
+    {
+        Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        var rezultat = Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        Assert.IsFalse(rezultat.Uspeh);
+    }
+
+    [TestMethod]
+    public void OdstraniIzPrebranih_OdstraniSamoLastnoKnjigo()
+    {
+        Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        var seznam = Knjiznica.PregledPrebranih(_uporabnikId);
+        int seznamId = Convert.ToInt32(Lastnost(seznam[0], "SeznamId"));
+
+        Assert.IsTrue(Knjiznica.OdstraniIzPrebranih(_uporabnikId, seznamId));
+        Assert.AreEqual(0, Knjiznica.PregledPrebranih(_uporabnikId).Count);
+    }
+
 }
