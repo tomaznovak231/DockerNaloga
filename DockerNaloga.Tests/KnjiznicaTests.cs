@@ -859,31 +859,40 @@ public class KnjiznicaTests
 
     // ----- KONTAKTNI PODATKI -----
 
-    [TestMethod]
-    public void PregledKontaktov_VrnePodatkePodjetjaInZaposlene()
-    {
-        DodajUporabnika("administrator");
+[TestMethod]
+public void PregledKontaktov_VrnePodatkePodjetjaInZaposlene()
+{
+    int zaposleniId = DodajUporabnika("administrator");
 
-        var rezultat = Knjiznica.PregledKontaktov();
+    var rezultat = Knjiznica.PregledKontaktov();
 
-        Assert.IsNotNull(Lastnost(rezultat, "Podjetje"));
+    Assert.IsNotNull(Lastnost(rezultat, "Podjetje"));
 
-        var zaposleni = Lastnost(rezultat, "Zaposleni");
+    var zaposleni = Lastnost(rezultat, "Zaposleni");
 
-        Assert.IsNotNull(zaposleni);
-        Assert.AreEqual(1, ((List<object>)zaposleni!).Count);
-    }
+    Assert.IsNotNull(zaposleni);
+    Assert.AreEqual(1, ((List<object>)zaposleni!).Count);
+}
 
-    [TestMethod]
-    public void PregledKontaktov_BrezZaposlenih()
-    {
-        var rezultat = Knjiznica.PregledKontaktov();
+[TestMethod]
+public void PregledKontaktov_BrezZaposlenih()
+{
+    using var povezava = new SqliteConnection(Povezava);
+    povezava.Open();
 
-        var zaposleni = Lastnost(rezultat, "Zaposleni");
+    using var ukaz = new SqliteCommand(
+        "DELETE FROM Uporabnik WHERE Vloga IN ('zaposleni', 'administrator')",
+        povezava);
 
-        Assert.IsNotNull(zaposleni);
-        Assert.AreEqual(0, ((List<object>)zaposleni!).Count);
-    }
+    ukaz.ExecuteNonQuery();
+
+    var rezultat = Knjiznica.PregledKontaktov();
+
+    var zaposleni = Lastnost(rezultat, "Zaposleni");
+
+    Assert.IsNotNull(zaposleni);
+    Assert.AreEqual(0, ((List<object>)zaposleni!).Count);
+}
 
     // ----- PRIPOROČILA KNJIG -----
 
