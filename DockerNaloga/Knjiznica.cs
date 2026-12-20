@@ -5,55 +5,6 @@ namespace DockerNaloga;
 
 public static class Knjiznica
 {
-    // Ustvari tabele, ki jih uporablja knjižnični del aplikacije.
-    public static void Inicializiraj()
-    {
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(@"
-            CREATE TABLE IF NOT EXISTS Seznam (
-                id_seznam INTEGER PRIMARY KEY AUTOINCREMENT,
-                UporabnikId INTEGER NOT NULL,
-                KnjigaId INTEGER NOT NULL,
-                Tip TEXT NOT NULL,
-                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE,
-                FOREIGN KEY (KnjigaId) REFERENCES Knjiga(Id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS Rezervacija (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                UporabnikId INTEGER NOT NULL,
-                KnjigaId INTEGER NOT NULL,
-                Datum TEXT NOT NULL DEFAULT (datetime('now','localtime')),
-                Status TEXT NOT NULL DEFAULT 'aktivna',
-                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE,
-                FOREIGN KEY (KnjigaId) REFERENCES Knjiga(Id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS NastavitveObvestil (
-                id_obvestilo INTEGER PRIMARY KEY AUTOINCREMENT,
-                UporabnikId INTEGER NOT NULL UNIQUE,
-                OpomnikRoka INTEGER NOT NULL DEFAULT 1,
-                Priporocila INTEGER NOT NULL DEFAULT 1,
-                Rezervacije INTEGER NOT NULL DEFAULT 1,
-                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS OdkupKnjige (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                UporabnikId INTEGER NOT NULL,
-                Naslov TEXT NOT NULL,
-                Avtor TEXT NOT NULL,
-                Zanr TEXT,
-                Leto INTEGER,
-                Opis TEXT,
-                Slika TEXT,
-                OcenjenaVrednost REAL,
-                Status TEXT NOT NULL DEFAULT 'oddana',
-                FOREIGN KEY (UporabnikId) REFERENCES Uporabnik(Id) ON DELETE CASCADE
-            );", povezava);
-        ukaz.ExecuteNonQuery();
-    }
-
     private static SqliteConnection Odpri()
     {
         var povezava = new SqliteConnection(Uporabnik.Povezava);
@@ -353,7 +304,7 @@ public static class Knjiznica
         int kosov;
 
         using (var preveri = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k",
             povezava, transakcija))
         {
             preveri.Parameters.AddWithValue("@k", knjigaId);
@@ -376,8 +327,8 @@ public static class Knjiznica
 
         using (var zmanjsaj = new SqliteCommand(
             @"UPDATE Knjiga
-              SET Kosov = Kosov - 1
-              WHERE Id = @k AND Kosov >= 1",
+              SET KosovIzposoja = KosovIzposoja - 1
+              WHERE Id = @k AND KosovIzposoja >= 1",
             povezava, transakcija))
         {
             zmanjsaj.Parameters.AddWithValue("@k", knjigaId);
@@ -459,7 +410,7 @@ public static class Knjiznica
 
         using (var povecaj = new SqliteCommand(
             @"UPDATE Knjiga
-              SET Kosov = Kosov + 1
+              SET KosovIzposoja = KosovIzposoja + 1
               WHERE Id = @k",
             povezava, transakcija))
         {
@@ -486,7 +437,7 @@ public static class Knjiznica
         int kosov;
 
         using (var preveriKnjigo = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k", povezava))
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k", povezava))
         {
             preveriKnjigo.Parameters.AddWithValue("@k", knjigaId);
             var rezultat = preveriKnjigo.ExecuteScalar();
