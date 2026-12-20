@@ -41,7 +41,7 @@ public class KnjiznicaTests
 
         using var knjiga = new SqliteCommand(@"
             INSERT INTO Knjiga
-                (Naslov, Avtor, Zanr, Leto, Opis, Cena, Kosov)
+                (Naslov, Avtor, Zanr, Leto, Opis, Cena, KosovIzposoja)
             VALUES
                 ('Testna knjiga', 'Testni avtor', 'Fantazija',
                  2024, 'Opis knjige', 15.50, 1);
@@ -201,7 +201,7 @@ public class KnjiznicaTests
 
         using var ukaz = new SqliteCommand(@"
             INSERT INTO Knjiga
-                (Naslov, Avtor, Zanr, Leto, Opis, Cena, Kosov)
+                (Naslov, Avtor, Zanr, Leto, Opis, Cena, KosovIzposoja)
             VALUES
                 (@naslov, 'Testni avtor', @zanr,
                  2024, 'Opis knjige', 15.50, 1);
@@ -218,13 +218,13 @@ public class KnjiznicaTests
         return knjigaId;
     }
 
-    private void NastaviKosov(int kolicina)
+    private void NastaviKosovIzposoja(int kolicina)
     {
         using var povezava = new SqliteConnection(Povezava);
         povezava.Open();
 
         using var ukaz = new SqliteCommand(
-            "UPDATE Knjiga SET Kosov = @k WHERE Id = @id",
+            "UPDATE Knjiga SET KosovIzposoja = @k WHERE Id = @id",
             povezava);
 
         ukaz.Parameters.AddWithValue("@k", kolicina);
@@ -544,7 +544,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void IzposodiKnjigo_Uspeh()
     {
-        NastaviKosov(2);
+        NastaviKosovIzposoja(2);
 
         var rezultat = Knjiznica.IzposodiKnjigo(
             _uporabnikId, _knjigaId);
@@ -558,7 +558,7 @@ public class KnjiznicaTests
         povezava.Open();
 
         using var ukaz = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k",
             povezava);
 
         ukaz.Parameters.AddWithValue("@k", _knjigaId);
@@ -580,7 +580,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void IzposodiKnjigo_NiNaVoljo()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         var rezultat = Knjiznica.IzposodiKnjigo(
             _uporabnikId, _knjigaId);
@@ -609,7 +609,7 @@ public class KnjiznicaTests
     public void VrniKnjigo_Uspeh()
     {
         int izposojaId = DodajIzposojo(DateTime.Today.AddDays(7));
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         var rezultat = Knjiznica.VrniKnjigo(
             _uporabnikId, izposojaId);
@@ -623,7 +623,7 @@ public class KnjiznicaTests
         povezava.Open();
 
         using var preveriZalogo = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k",
             povezava);
 
         preveriZalogo.Parameters.AddWithValue("@k", _knjigaId);
@@ -668,7 +668,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void RezervirajKnjigo_Uspeh()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         var rezultat = Knjiznica.RezervirajKnjigo(
             _uporabnikId, _knjigaId);
@@ -694,7 +694,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void RezervirajKnjigo_PrepreciPodvojenoRezervacijo()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         Knjiznica.RezervirajKnjigo(_uporabnikId, _knjigaId);
 
@@ -722,7 +722,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void PregledRezervacij_VrneRezervacijeUporabnika()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
         Knjiznica.RezervirajKnjigo(_uporabnikId, _knjigaId);
 
         var rezultat = Knjiznica.PregledRezervacij(_uporabnikId);
