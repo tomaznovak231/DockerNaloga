@@ -22,10 +22,11 @@ Uporabnik.Inicializiraj();
 Kosarica.Inicializiraj();
 Ocene.Inicializiraj();
 Gradiva.Inicializiraj();
-Knjiznica.Inicializiraj();
+KnjiznicaBaza.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
+app.UseStaticFiles();
 
 // Testni endpoint. Preveri, ali aplikacija teče.
 app.MapGet("/", () => "Hello World!");
