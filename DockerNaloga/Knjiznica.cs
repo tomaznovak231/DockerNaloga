@@ -254,6 +254,24 @@ public static class Knjiznica
             return (false, "Rok izposoje je bil že podaljšan.");
         }
 
+        // Podaljšanje ni dovoljeno, če je knjigo rezerviral drug uporabnik.
+        using (var preveriRezervacijo = new SqliteCommand(
+            @"SELECT COUNT(*)
+              FROM Rezervacija r
+              JOIN Izposoja i ON i.KnjigaId = r.KnjigaId
+              WHERE i.Id = @i
+                AND r.UporabnikId <> @u
+                AND r.Status = 'aktivna'", povezava))
+        {
+            preveriRezervacijo.Parameters.AddWithValue("@i", izposojaId);
+            preveriRezervacijo.Parameters.AddWithValue("@u", uporabnikId);
+
+            if (Convert.ToInt32(preveriRezervacijo.ExecuteScalar()) > 0)
+            {
+                return (false, "Roka ni mogoče podaljšati, ker je knjigo rezerviral drug uporabnik.");
+            }
+        }
+
         using var ukaz = new SqliteCommand(
             @"UPDATE Izposoja
               SET Rok = date(Rok, '+14 days'),
@@ -286,7 +304,7 @@ public static class Knjiznica
         int kosov;
 
         using (var preveri = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k",
             povezava, transakcija))
         {
             preveri.Parameters.AddWithValue("@k", knjigaId);
@@ -309,8 +327,8 @@ public static class Knjiznica
 
         using (var zmanjsaj = new SqliteCommand(
             @"UPDATE Knjiga
-              SET Kosov = Kosov - 1
-              WHERE Id = @k AND Kosov >= 1",
+              SET KosovIzposoja = KosovIzposoja - 1
+              WHERE Id = @k AND KosovIzposoja >= 1",
             povezava, transakcija))
         {
             zmanjsaj.Parameters.AddWithValue("@k", knjigaId);
@@ -392,7 +410,7 @@ public static class Knjiznica
 
         using (var povecaj = new SqliteCommand(
             @"UPDATE Knjiga
-              SET Kosov = Kosov + 1
+              SET KosovIzposoja = KosovIzposoja + 1
               WHERE Id = @k",
             povezava, transakcija))
         {
@@ -419,7 +437,7 @@ public static class Knjiznica
         int kosov;
 
         using (var preveriKnjigo = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k", povezava))
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k", povezava))
         {
             preveriKnjigo.Parameters.AddWithValue("@k", knjigaId);
             var rezultat = preveriKnjigo.ExecuteScalar();
@@ -641,42 +659,42 @@ public static class Knjiznica
         return rezultat == null || Convert.ToBoolean(rezultat);
     }
 
-    // PREGLED KONTAKTNIH PODATKOV PODJETJA IN ZAPOSLENIH
-    public static object PregledKontaktov()
+// PREGLED KONTAKTNIH PODATKOV PODJETJA IN ZAPOSLENIH
+public static object PregledKontaktov()
+{
+    var zaposleni = new List<object>();
+
+    using var povezava = Odpri();
+    using var ukaz = new SqliteCommand(
+        @"SELECT Ime, Priimek, Email
+          FROM Uporabnik
+          WHERE Vloga IN ('zaposleni', 'administrator')
+          ORDER BY Priimek, Ime",
+        povezava);
+
+    using var bralnik = ukaz.ExecuteReader();
+
+    while (bralnik.Read())
     {
-        var zaposleni = new List<object>();
-
-        using var povezava = Odpri();
-        using var ukaz = new SqliteCommand(
-            @"SELECT Ime, Priimek, Email
-              FROM Uporabnik
-              WHERE Vloga IN ('zaposleni', 'administrator')
-              ORDER BY Priimek, Ime",
-            povezava);
-
-        using var bralnik = ukaz.ExecuteReader();
-
-        while (bralnik.Read())
+        zaposleni.Add(new
         {
-            zaposleni.Add(new
-            {
-                Ime = bralnik.GetString(bralnik.GetOrdinal("Ime")),
-                Priimek = bralnik.GetString(bralnik.GetOrdinal("Priimek")),
-                Email = bralnik.GetString(bralnik.GetOrdinal("Email"))
-            });
-        }
-
-        return new
-        {
-            Podjetje = new
-            {
-                Ime = "Knjižnica d.o.o.",
-                Email = "info@primer.si",
-                Telefon = "+386 1 000 00 00"
-            },
-            Zaposleni = zaposleni
-        };
+            Ime = bralnik.GetString(bralnik.GetOrdinal("Ime")),
+            Priimek = bralnik.GetString(bralnik.GetOrdinal("Priimek")),
+            Email = bralnik.GetString(bralnik.GetOrdinal("Email"))
+        });
     }
+
+    return new
+    {
+        Podjetje = new
+        {
+            Ime = "Knjižnica d.o.o.",
+            Email = "info@primer.si",
+            Telefon = "+386 1 000 00 00"
+        },
+        Zaposleni = zaposleni
+    };
+}
 
     // PRIPOROČILA KNJIG GLEDE NA PREBRANE KNJIGE
     public static List<object> PriporocilaKnjig(int uporabnikId)
@@ -904,4 +922,67 @@ public static class Knjiznica
 
         return oddaneKnjige;
     }
+
+    // PREGLED SEZNAMA PREBRANIH KNJIG
+    public static List<object> PregledPrebranih(int uporabnikId)
+    {
+        var seznam = new List<object>();
+        using var povezava = Odpri();
+        using var ukaz = new SqliteCommand(
+            @"SELECT s.id_seznam, s.KnjigaId, k.Naslov, k.Avtor, k.Zanr, k.Leto
+              FROM Seznam s JOIN Knjiga k ON k.Id = s.KnjigaId
+              WHERE s.UporabnikId = @u AND s.Tip = 'prebrano'
+              ORDER BY s.id_seznam DESC", povezava);
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+        using var bralnik = ukaz.ExecuteReader();
+        while (bralnik.Read())
+        {
+            seznam.Add(new
+            {
+                SeznamId = bralnik.GetInt32(bralnik.GetOrdinal("id_seznam")),
+                KnjigaId = bralnik.GetInt32(bralnik.GetOrdinal("KnjigaId")),
+                Naslov = bralnik.GetString(bralnik.GetOrdinal("Naslov")),
+                Avtor = bralnik.GetString(bralnik.GetOrdinal("Avtor")),
+                Zanr = bralnik.IsDBNull(bralnik.GetOrdinal("Zanr")) ? null : bralnik.GetString(bralnik.GetOrdinal("Zanr")),
+                Leto = bralnik.IsDBNull(bralnik.GetOrdinal("Leto")) ? (int?)null : Convert.ToInt32(bralnik["Leto"])
+            });
+        }
+        return seznam;
+    }
+
+    // DODAJANJE KNJIGE NA SEZNAM PREBRANIH
+    public static (bool Uspeh, string Sporocilo) DodajNaPrebrane(int uporabnikId, int knjigaId)
+    {
+        using var povezava = Odpri();
+        using (var preveri = new SqliteCommand("SELECT COUNT(*) FROM Knjiga WHERE Id = @k", povezava))
+        {
+            preveri.Parameters.AddWithValue("@k", knjigaId);
+            if (Convert.ToInt32(preveri.ExecuteScalar()) == 0) return (false, "Knjiga ne obstaja.");
+        }
+        using (var preveri = new SqliteCommand(
+            "SELECT COUNT(*) FROM Seznam WHERE UporabnikId = @u AND KnjigaId = @k AND Tip = 'prebrano'", povezava))
+        {
+            preveri.Parameters.AddWithValue("@u", uporabnikId);
+            preveri.Parameters.AddWithValue("@k", knjigaId);
+            if (Convert.ToInt32(preveri.ExecuteScalar()) > 0) return (false, "Knjiga je že na seznamu prebranih.");
+        }
+        using var ukaz = new SqliteCommand(
+            "INSERT INTO Seznam (UporabnikId, KnjigaId, Tip) VALUES (@u, @k, 'prebrano')", povezava);
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+        ukaz.Parameters.AddWithValue("@k", knjigaId);
+        ukaz.ExecuteNonQuery();
+        return (true, "Knjiga je dodana na seznam prebranih.");
+    }
+
+    // ODSTRANJEVANJE KNJIGE S SEZNAMA PREBRANIH
+    public static bool OdstraniIzPrebranih(int uporabnikId, int seznamId)
+    {
+        using var povezava = Odpri();
+        using var ukaz = new SqliteCommand(
+            "DELETE FROM Seznam WHERE id_seznam = @s AND UporabnikId = @u AND Tip = 'prebrano'", povezava);
+        ukaz.Parameters.AddWithValue("@s", seznamId);
+        ukaz.Parameters.AddWithValue("@u", uporabnikId);
+        return ukaz.ExecuteNonQuery() > 0;
+    }
+
 }

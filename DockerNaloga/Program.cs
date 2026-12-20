@@ -25,6 +25,7 @@ Gradiva.Inicializiraj();
 
 // Vklopi sejo. Mora biti pred endpointi.
 app.UseSession();
+app.UseStaticFiles();
 
 // Testni endpoint. Preveri, ali aplikacija teče.
 app.MapGet("/", () => "Hello World!");
@@ -473,6 +474,98 @@ app.MapDelete("/gradiva/{gradivoId}", (int gradivoId, HttpContext ctx) =>
 });
 
 
+
+// ---------------------------------------------------------
+// KNJIŽNICA: KONTAKTI, OBVESTILA, PRIPOROČILA, REZERVACIJE,
+// VRAČILO KNJIG IN SEZNAM PREBRANIH
+// ---------------------------------------------------------
+app.MapGet("/kontakti", () => Results.Ok(Knjiznica.PregledKontaktov()));
+
+app.MapGet("/nastavitve-obvestil", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    return id == null ? Results.Unauthorized() : Results.Ok(Knjiznica.PregledNastavitevObvestil(id.Value));
+});
+
+app.MapPut("/nastavitve-obvestil", (NastavitveObvestilDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    var (uspeh, sporocilo) = Knjiznica.ShraniNastavitveObvestil(id.Value, d.OpomnikRoka, d.Priporocila, d.Rezervacije);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+app.MapGet("/knjige/priporocila", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    return id == null ? Results.Unauthorized() : Results.Ok(Knjiznica.PriporocilaKnjig(id.Value));
+});
+
+app.MapPost("/knjige/{knjigaId}/rezervacija", (int knjigaId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    var (uspeh, sporocilo) = Knjiznica.RezervirajKnjigo(id.Value, knjigaId);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+app.MapGet("/rezervacije", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    return id == null ? Results.Unauthorized() : Results.Ok(Knjiznica.PregledRezervacij(id.Value));
+});
+
+app.MapPost("/izposoje/{izposojaId}/vrni", (int izposojaId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    var (uspeh, sporocilo) = Knjiznica.VrniKnjigo(id.Value, izposojaId);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+app.MapGet("/seznam-prebrano", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    return id == null ? Results.Unauthorized() : Results.Ok(Knjiznica.PregledPrebranih(id.Value));
+});
+
+app.MapPost("/seznam-prebrano/{knjigaId}", (int knjigaId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    var (uspeh, sporocilo) = Knjiznica.DodajNaPrebrane(id.Value, knjigaId);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+app.MapDelete("/seznam-prebrano/{seznamId}", (int seznamId, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    return Knjiznica.OdstraniIzPrebranih(id.Value, seznamId)
+        ? Results.Ok("Knjiga je odstranjena s seznama prebranih.")
+        : Results.NotFound("Knjige ni na seznamu prebranih.");
+});
+
+app.MapPost("/odkup-knjig", (OddajaKnjigeDto d, HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    if (id == null) return Results.Unauthorized();
+    byte[]? fotografija = null;
+    if (!string.IsNullOrWhiteSpace(d.Fotografija))
+    {
+        try { fotografija = Convert.FromBase64String(d.Fotografija); }
+        catch (FormatException) { return Results.BadRequest("Fotografija mora biti veljaven Base64 zapis."); }
+    }
+    var (uspeh, sporocilo) = Knjiznica.OddajSvojoKnjigo(id.Value, d.Naslov, d.Avtor, d.Zanr, d.Leto, d.Opis, fotografija, d.ImeDatoteke);
+    return uspeh ? Results.Ok(sporocilo) : Results.BadRequest(sporocilo);
+});
+
+app.MapGet("/odkup-knjig", (HttpContext ctx) =>
+{
+    var id = ctx.Session.GetInt32("uid");
+    return id == null ? Results.Unauthorized() : Results.Ok(Knjiznica.PregledOddanihKnjig(id.Value));
+});
+
 app.Run();
 
 // DTO-ji so preprosti razredi za podatke, ki jih odjemalec pošlje v JSON telesu zahtevka.
@@ -491,3 +584,5 @@ record VnosKnjigeDto(
 
 record OcenaDto(int Vrednost);
 record KomentarDto(string? Besedilo);
+record NastavitveObvestilDto(bool OpomnikRoka, bool Priporocila, bool Rezervacije);
+record OddajaKnjigeDto(string Naslov, string Avtor, string? Zanr, int? Leto, string? Opis, string? Fotografija, string? ImeDatoteke);

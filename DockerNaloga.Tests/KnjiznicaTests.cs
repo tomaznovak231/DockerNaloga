@@ -41,7 +41,7 @@ public class KnjiznicaTests
 
         using var knjiga = new SqliteCommand(@"
             INSERT INTO Knjiga
-                (Naslov, Avtor, Zanr, Leto, Opis, Cena, Kosov)
+                (Naslov, Avtor, Zanr, Leto, Opis, Cena, KosovIzposoja)
             VALUES
                 ('Testna knjiga', 'Testni avtor', 'Fantazija',
                  2024, 'Opis knjige', 15.50, 1);
@@ -201,7 +201,7 @@ public class KnjiznicaTests
 
         using var ukaz = new SqliteCommand(@"
             INSERT INTO Knjiga
-                (Naslov, Avtor, Zanr, Leto, Opis, Cena, Kosov)
+                (Naslov, Avtor, Zanr, Leto, Opis, Cena, KosovIzposoja)
             VALUES
                 (@naslov, 'Testni avtor', @zanr,
                  2024, 'Opis knjige', 15.50, 1);
@@ -218,13 +218,13 @@ public class KnjiznicaTests
         return knjigaId;
     }
 
-    private void NastaviKosov(int kolicina)
+    private void NastaviKosovIzposoja(int kolicina)
     {
         using var povezava = new SqliteConnection(Povezava);
         povezava.Open();
 
         using var ukaz = new SqliteCommand(
-            "UPDATE Knjiga SET Kosov = @k WHERE Id = @id",
+            "UPDATE Knjiga SET KosovIzposoja = @k WHERE Id = @id",
             povezava);
 
         ukaz.Parameters.AddWithValue("@k", kolicina);
@@ -457,6 +457,31 @@ public class KnjiznicaTests
     }
 
     [TestMethod]
+    public void PodaljsajRok_NeDovoliPodaljsanjaCeJeKnjigaRezervirana()
+    {
+        int izposojaId = DodajIzposojo(DateTime.Today.AddDays(7));
+        int drugUporabnikId = DodajUporabnika("stranka");
+
+        using (var povezava = new SqliteConnection(Povezava))
+        {
+            povezava.Open();
+            using var ukaz = new SqliteCommand(
+                "INSERT INTO Rezervacija (UporabnikId, KnjigaId, Status) VALUES (@u, @k, 'aktivna')",
+                povezava);
+            ukaz.Parameters.AddWithValue("@u", drugUporabnikId);
+            ukaz.Parameters.AddWithValue("@k", _knjigaId);
+            ukaz.ExecuteNonQuery();
+        }
+
+        var rezultat = Knjiznica.PodaljsajRok(_uporabnikId, izposojaId);
+
+        Assert.IsFalse(rezultat.Uspeh);
+        Assert.AreEqual(
+            "Roka ni mogoče podaljšati, ker je knjigo rezerviral drug uporabnik.",
+            rezultat.Sporocilo);
+    }
+
+    [TestMethod]
     public void PodaljsajRok_NeDovoliDrugegaPodaljsanja()
     {
         int izposojaId = DodajIzposojo(DateTime.Today.AddDays(7));
@@ -519,7 +544,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void IzposodiKnjigo_Uspeh()
     {
-        NastaviKosov(2);
+        NastaviKosovIzposoja(2);
 
         var rezultat = Knjiznica.IzposodiKnjigo(
             _uporabnikId, _knjigaId);
@@ -533,7 +558,7 @@ public class KnjiznicaTests
         povezava.Open();
 
         using var ukaz = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k",
             povezava);
 
         ukaz.Parameters.AddWithValue("@k", _knjigaId);
@@ -555,7 +580,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void IzposodiKnjigo_NiNaVoljo()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         var rezultat = Knjiznica.IzposodiKnjigo(
             _uporabnikId, _knjigaId);
@@ -584,7 +609,7 @@ public class KnjiznicaTests
     public void VrniKnjigo_Uspeh()
     {
         int izposojaId = DodajIzposojo(DateTime.Today.AddDays(7));
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         var rezultat = Knjiznica.VrniKnjigo(
             _uporabnikId, izposojaId);
@@ -598,7 +623,7 @@ public class KnjiznicaTests
         povezava.Open();
 
         using var preveriZalogo = new SqliteCommand(
-            "SELECT Kosov FROM Knjiga WHERE Id = @k",
+            "SELECT KosovIzposoja FROM Knjiga WHERE Id = @k",
             povezava);
 
         preveriZalogo.Parameters.AddWithValue("@k", _knjigaId);
@@ -643,7 +668,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void RezervirajKnjigo_Uspeh()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         var rezultat = Knjiznica.RezervirajKnjigo(
             _uporabnikId, _knjigaId);
@@ -669,7 +694,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void RezervirajKnjigo_PrepreciPodvojenoRezervacijo()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
 
         Knjiznica.RezervirajKnjigo(_uporabnikId, _knjigaId);
 
@@ -697,7 +722,7 @@ public class KnjiznicaTests
     [TestMethod]
     public void PregledRezervacij_VrneRezervacijeUporabnika()
     {
-        NastaviKosov(0);
+        NastaviKosovIzposoja(0);
         Knjiznica.RezervirajKnjigo(_uporabnikId, _knjigaId);
 
         var rezultat = Knjiznica.PregledRezervacij(_uporabnikId);
@@ -834,31 +859,40 @@ public class KnjiznicaTests
 
     // ----- KONTAKTNI PODATKI -----
 
-    [TestMethod]
-    public void PregledKontaktov_VrnePodatkePodjetjaInZaposlene()
-    {
-        DodajUporabnika("administrator");
+[TestMethod]
+public void PregledKontaktov_VrnePodatkePodjetjaInZaposlene()
+{
+    int zaposleniId = DodajUporabnika("administrator");
 
-        var rezultat = Knjiznica.PregledKontaktov();
+    var rezultat = Knjiznica.PregledKontaktov();
 
-        Assert.IsNotNull(Lastnost(rezultat, "Podjetje"));
+    Assert.IsNotNull(Lastnost(rezultat, "Podjetje"));
 
-        var zaposleni = Lastnost(rezultat, "Zaposleni");
+    var zaposleni = Lastnost(rezultat, "Zaposleni");
 
-        Assert.IsNotNull(zaposleni);
-        Assert.AreEqual(1, ((List<object>)zaposleni!).Count);
-    }
+    Assert.IsNotNull(zaposleni);
+    Assert.AreEqual(1, ((List<object>)zaposleni!).Count);
+}
 
-    [TestMethod]
-    public void PregledKontaktov_BrezZaposlenih()
-    {
-        var rezultat = Knjiznica.PregledKontaktov();
+[TestMethod]
+public void PregledKontaktov_BrezZaposlenih()
+{
+    using var povezava = new SqliteConnection(Povezava);
+    povezava.Open();
 
-        var zaposleni = Lastnost(rezultat, "Zaposleni");
+    using var ukaz = new SqliteCommand(
+        "DELETE FROM Uporabnik WHERE Vloga IN ('zaposleni', 'administrator')",
+        povezava);
 
-        Assert.IsNotNull(zaposleni);
-        Assert.AreEqual(0, ((List<object>)zaposleni!).Count);
-    }
+    ukaz.ExecuteNonQuery();
+
+    var rezultat = Knjiznica.PregledKontaktov();
+
+    var zaposleni = Lastnost(rezultat, "Zaposleni");
+
+    Assert.IsNotNull(zaposleni);
+    Assert.AreEqual(0, ((List<object>)zaposleni!).Count);
+}
 
     // ----- PRIPOROČILA KNJIG -----
 
@@ -1131,4 +1165,34 @@ public class KnjiznicaTests
             "oddana",
             Lastnost(rezultat[0], "Status"));
     }
+
+    // ----- SEZNAM PREBRANIH KNJIG -----
+
+    [TestMethod]
+    public void DodajNaPrebrane_DodaKnjigo()
+    {
+        var rezultat = Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        Assert.IsTrue(rezultat.Uspeh);
+        Assert.AreEqual(1, Knjiznica.PregledPrebranih(_uporabnikId).Count);
+    }
+
+    [TestMethod]
+    public void DodajNaPrebrane_PrepreciPodvojenoKnjigo()
+    {
+        Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        var rezultat = Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        Assert.IsFalse(rezultat.Uspeh);
+    }
+
+    [TestMethod]
+    public void OdstraniIzPrebranih_OdstraniSamoLastnoKnjigo()
+    {
+        Knjiznica.DodajNaPrebrane(_uporabnikId, _knjigaId);
+        var seznam = Knjiznica.PregledPrebranih(_uporabnikId);
+        int seznamId = Convert.ToInt32(Lastnost(seznam[0], "SeznamId"));
+
+        Assert.IsTrue(Knjiznica.OdstraniIzPrebranih(_uporabnikId, seznamId));
+        Assert.AreEqual(0, Knjiznica.PregledPrebranih(_uporabnikId).Count);
+    }
+
 }
