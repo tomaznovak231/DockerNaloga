@@ -42,6 +42,7 @@
   ],
   "item": [
     {
+      "_comment": "=== UZ1: REGISTRACIJA ===",
       "name": "UZ1 - Registracija - Uspeh",
       "event": [
         {
@@ -93,6 +94,7 @@
       }
     },
     {
+      "_comment": "UZ1: Podvojen email (400)",
       "name": "UZ1 - Registracija - Podvojen email (400)",
       "event": [
         {
@@ -129,6 +131,7 @@
       }
     },
     {
+      "_comment": "UZ1: Neveljavni podatki (400)",
       "name": "UZ1 - Registracija - Neveljavni podatki (400)",
       "event": [
         {
@@ -165,6 +168,7 @@
       }
     },
     {
+      "_comment": "=== UZ2: PRIJAVA ===",
       "name": "UZ2 - Prijava - Napačno geslo (401)",
       "event": [
         {
@@ -201,6 +205,7 @@
       }
     },
     {
+      "_comment": "UZ2: Prijava - Uspeh (200)",
       "name": "UZ2 - Prijava - Uspeh",
       "event": [
         {
@@ -244,6 +249,7 @@
       }
     },
     {
+      "_comment": "=== UZ30: KONTAKTI ===",
       "name": "UZ30 - Kontakti - Pregled (200)",
       "event": [
         {
@@ -279,6 +285,7 @@
       }
     },
     {
+      "_comment": "=== UZ24: PREGLED IZPOSOJ ===",
       "name": "UZ24 (UZ8) - Pregled izposoj - Uspeh (200)",
       "event": [
         {
@@ -307,6 +314,7 @@
       }
     },
     {
+      "_comment": "=== UZ25: OPOMNIKI ===",
       "name": "UZ25 (UZ8) - Pregled opomnikov - Uspeh (200)",
       "event": [
         {
@@ -336,6 +344,7 @@
       }
     },
     {
+      "_comment": "=== UZ26: SEZNAMI ===",
       "name": "UZ26 (UZ6) - Pregled seznama želim prebrati - Uspeh (200)",
       "event": [
         {
@@ -364,6 +373,7 @@
       }
     },
     {
+      "_comment": "UZ26: Dodajanje neobstoječe knjige (želim prebrati)",
       "name": "UZ26 (UZ6) - Dodajanje neobstoječe knjige na seznam želim prebrati (400)",
       "event": [
         {
@@ -392,6 +402,7 @@
       }
     },
     {
+      "_comment": "UZ26: Odstranjevanje neobstoječega vnosa (želim prebrati)",
       "name": "UZ26 (UZ6) - Odstranjevanje neobstoječega vnosa s seznama želim prebrati (404)",
       "event": [
         {
@@ -420,6 +431,7 @@
       }
     },
     {
+      "_comment": "UZ26: Pregled seznama prebranih (200)",
       "name": "UZ26 - Pregled seznama prebranih - Uspeh (200)",
       "event": [
         {
@@ -448,6 +460,7 @@
       }
     },
     {
+      "_comment": "UZ26: Dodajanje neobstoječe knjige (prebrano)",
       "name": "UZ26 - Dodajanje neobstoječe knjige na seznam prebranih (400)",
       "event": [
         {
@@ -476,6 +489,7 @@
       }
     },
     {
+      "_comment": "UZ26: Odstranjevanje neobstoječega vnosa (prebrano)",
       "name": "UZ26 - Odstranjevanje neobstoječega vnosa s seznama prebranih (404)",
       "event": [
         {
@@ -504,6 +518,7 @@
       }
     },
     {
+      "_comment": "=== UZ23: PODALJŠANJE IZPOSOJE ===",
       "name": "UZ23 (UZ9) - Podaljšanje neobstoječe izposoje (400)",
       "event": [
         {
@@ -533,6 +548,7 @@
       }
     },
     {
+      "_comment": "=== UZ21: VRAČILO IZPOSOJE ===",
       "name": "UZ21 - Vračilo neobstoječe izposoje (400)",
       "event": [
         {
@@ -562,6 +578,7 @@
       }
     },
     {
+      "_comment": "=== UZ22: REZERVACIJE ===",
       "name": "UZ22 - Pregled rezervacij - Uspeh (200)",
       "event": [
         {
@@ -590,6 +607,7 @@
       }
     },
     {
+      "_comment": "UZ22: Rezervacija neobstoječe knjige (400)",
       "name": "UZ22 - Rezervacija neobstoječe knjige (400)",
       "event": [
         {
@@ -619,6 +637,7 @@
       }
     },
     {
+      "_comment": "=== UZ27: PRIPOROČILA ===",
       "name": "UZ27 - Priporočila knjig - Uspeh (200)",
       "event": [
         {
@@ -648,6 +667,7 @@
       }
     },
     {
+      "_comment": "=== UZ28: ODKUP KNJIG ===",
       "name": "UZ28 - Pregled oddanih knjig v odkup - Uspeh (200)",
       "event": [
         {
@@ -676,6 +696,7 @@
       }
     },
     {
+      "_comment": "UZ28: Oddaja svoje knjige - Uspeh (200)",
       "name": "UZ28 - Oddaja svoje knjige v odkup - Uspeh (200)",
       "event": [
         {
@@ -713,6 +734,7 @@
       }
     },
     {
+      "_comment": "UZ28: Manjka naslov/avtor (400)",
       "name": "UZ28 - Oddaja svoje knjige - Manjka naslov/avtor (400)",
       "event": [
         {
@@ -749,6 +771,7 @@
       }
     },
     {
+      "_comment": "UZ28: Neveljaven Base64 (400)",
       "name": "UZ28 - Oddaja svoje knjige - Neveljaven Base64 (400)",
       "event": [
         {
@@ -785,6 +808,7 @@
       }
     },
     {
+      "_comment": "=== UZ29: NASTAVITVE OBVESTIL ===",
       "name": "UZ29 - Pregled nastavitev obvestil - Uspeh (200)",
       "event": [
         {
@@ -818,6 +842,7 @@
       }
     },
     {
+      "_comment": "UZ29: Shranjevanje nastavitev obvestil (200)",
       "name": "UZ29 - Shranjevanje nastavitev obvestil - Uspeh (200)",
       "event": [
         {
@@ -855,6 +880,7 @@
       }
     },
     {
+      "_comment": "=== UZ7 & UZ4: PROFIL ===",
       "name": "UZ7 - Vrsta profila - Pregled profila (200)",
       "event": [
         {
@@ -883,6 +909,7 @@
       }
     },
     {
+      "_comment": "UZ4: Urejanje profila - Uspeh (200)",
       "name": "UZ4 - Urejanje profila - Uspeh (200)",
       "event": [
         {
@@ -920,6 +947,7 @@
       }
     },
     {
+      "_comment": "UZ4: Urejanje profila - Prazna polja (400)",
       "name": "UZ4 - Urejanje profila - Prazna polja (400)",
       "event": [
         {
@@ -956,6 +984,7 @@
       }
     },
     {
+      "_comment": "=== UZ8: VNOS KNJIGE ===",
       "name": "UZ8 - Vnos knjige - Nepooblaščen uporabnik (403)",
       "event": [
         {
@@ -992,6 +1021,7 @@
       }
     },
     {
+      "_comment": "=== UZ9: ISKANJE ===",
       "name": "UZ9 - Iskanje knjig - Poizvedba (200)",
       "event": [
         {
@@ -1027,6 +1057,7 @@
       }
     },
     {
+      "_comment": "UZ9: Iskanje neobstoječe knjige (200 prazen seznam)",
       "name": "UZ9 - Iskanje knjig - Neobstoječa poizvedba (200 prazen seznam)",
       "event": [
         {
@@ -1062,6 +1093,7 @@
       }
     },
     {
+      "_comment": "=== UZ20: IZPOSOJA ===",
       "name": "UZ20 - Izposoja knjige - Neobstoječa knjiga (400)",
       "event": [
         {
@@ -1091,6 +1123,7 @@
       }
     },
     {
+      "_comment": "=== UZ10-UZ13: KOŠARICA & NAROČILA ===",
       "name": "UZ11 - Pregled košarice - Prazna košarica (200)",
       "event": [
         {
@@ -1119,6 +1152,7 @@
       }
     },
     {
+      "_comment": "UZ10: Količina 0 (400)",
       "name": "UZ10 - Nakup knjig - Količina 0 (400)",
       "event": [
         {
@@ -1156,6 +1190,7 @@
       }
     },
     {
+      "_comment": "UZ10: Neobstoječa knjiga (400)",
       "name": "UZ10 - Nakup knjig - Neobstoječa knjiga (400)",
       "event": [
         {
@@ -1193,6 +1228,7 @@
       }
     },
     {
+      "_comment": "UZ11: Odstranitev knjige, ki ni v košarici (404)",
       "name": "UZ11 - Pregled košarice - Odstranitev knjige, ki ni v košarici (404)",
       "event": [
         {
@@ -1222,6 +1258,7 @@
       }
     },
     {
+      "_comment": "UZ10: Zaključek naročila s prazno košarico (400)",
       "name": "UZ10 - Nakup knjig - Zaključek naročila s prazno košarico (400)",
       "event": [
         {
@@ -1250,6 +1287,7 @@
       }
     },
     {
+      "_comment": "UZ13: Preklic neobstoječega naročila (400)",
       "name": "UZ13 - Preklic naročila - Neobstoječe naročilo (400)",
       "event": [
         {
@@ -1280,6 +1318,7 @@
       }
     },
     {
+      "_comment": "UZ12: Brisanje knjig - 403",
       "name": "UZ12 - Brisanje knjig - Nepooblaščen uporabnik (403)",
       "event": [
         {
@@ -1308,6 +1347,7 @@
       }
     },
     {
+      "_comment": "=== UZ17-UZ19: OCENE & KOMENTARJI ===",
       "name": "UZ17 - Ocenjevanje knjig - Ocena 0 (400)",
       "event": [
         {
@@ -1347,6 +1387,7 @@
       }
     },
     {
+      "_comment": "UZ17: Ocena 6 (400)",
       "name": "UZ17 - Ocenjevanje knjig - Ocena 6 (400)",
       "event": [
         {
@@ -1386,6 +1427,7 @@
       }
     },
     {
+      "_comment": "UZ17: Neobstoječa knjiga (400)",
       "name": "UZ17 - Ocenjevanje knjig - Neobstoječa knjiga (400)",
       "event": [
         {
@@ -1425,6 +1467,7 @@
       }
     },
     {
+      "_comment": "UZ17: Povprečna ocena neobstoječe knjige (404)",
       "name": "UZ17 - Ocenjevanje knjig - Povprečna ocena neobstoječe knjige (404)",
       "event": [
         {
@@ -1455,6 +1498,7 @@
       }
     },
     {
+      "_comment": "UZ18: Prazen komentar (400)",
       "name": "UZ18 - Komentiranje knjig - Prazen komentar (400)",
       "event": [
         {
@@ -1494,6 +1538,7 @@
       }
     },
     {
+      "_comment": "UZ18: Komentar nad 500 znakov (400)",
       "name": "UZ18 - Komentiranje knjig - Komentar nad 500 znakov (400)",
       "event": [
         {
@@ -1542,6 +1587,7 @@
       }
     },
     {
+      "_comment": "UZ18: Neobstoječa knjiga (400)",
       "name": "UZ18 - Komentiranje knjig - Neobstoječa knjiga (400)",
       "event": [
         {
@@ -1581,6 +1627,7 @@
       }
     },
     {
+      "_comment": "UZ18: Komentarji neobstoječe knjige (404)",
       "name": "UZ18 - Komentiranje knjig - Komentarji neobstoječe knjige (404)",
       "event": [
         {
@@ -1610,6 +1657,7 @@
       }
     },
     {
+      "_comment": "UZ19: Urejanje neobstoječega komentarja (404)",
       "name": "UZ19 - Urejanje komentarjev - Neobstoječ komentar (404)",
       "event": [
         {
@@ -1648,6 +1696,7 @@
       }
     },
     {
+      "_comment": "UZ19: Urejanje - Prazno besedilo (400)",
       "name": "UZ19 - Urejanje komentarjev - Prazno besedilo (400)",
       "event": [
         {
@@ -1686,6 +1735,7 @@
       }
     },
     {
+      "_comment": "UZ19: Brisanje neobstoječega komentarja (404)",
       "name": "UZ19 - Brisanje komentarjev - Neobstoječ komentar (404)",
       "event": [
         {
@@ -1714,6 +1764,7 @@
       }
     },
     {
+      "_comment": "=== UZ14-UZ15: FILTRIRANJE & RAZVRŠČANJE ===",
       "name": "UZ14 - Filtriranje - Brez filtrov (200)",
       "event": [
         {
@@ -1742,6 +1793,7 @@
       }
     },
     {
+      "_comment": "UZ14: Žanr brez zadetkov (200)",
       "name": "UZ14 - Filtriranje - Žanr brez zadetkov (200 prazen seznam)",
       "event": [
         {
@@ -1776,6 +1828,7 @@
       }
     },
     {
+      "_comment": "UZ14: Kombinacija filtrov (200)",
       "name": "UZ14 - Filtriranje - Kombinacija filtrov (200)",
       "event": [
         {
@@ -1822,6 +1875,7 @@
       }
     },
     {
+      "_comment": "UZ14: cenaOd > cenaDo (400)",
       "name": "UZ14 - Filtriranje - Najmanjša cena večja od največje (400)",
       "event": [
         {
@@ -1860,6 +1914,7 @@
       }
     },
     {
+      "_comment": "UZ14: Negativna cena (400)",
       "name": "UZ14 - Filtriranje - Negativna cena (400)",
       "event": [
         {
@@ -1894,6 +1949,7 @@
       }
     },
     {
+      "_comment": "UZ15: Po ceni padajoče (200)",
       "name": "UZ15 - Razvrščanje - Po ceni padajoče (200)",
       "event": [
         {
@@ -1937,6 +1993,7 @@
       }
     },
     {
+      "_comment": "UZ15: Po naslovu naraščajoče (200)",
       "name": "UZ15 - Razvrščanje - Po naslovu naraščajoče (200)",
       "event": [
         {
@@ -1980,6 +2037,7 @@
       }
     },
     {
+      "_comment": "UZ15: Po oceni padajoče (200)",
       "name": "UZ15 - Razvrščanje - Po oceni padajoče (200)",
       "event": [
         {
@@ -2023,6 +2081,7 @@
       }
     },
     {
+      "_comment": "UZ15: Neveljaven kriterij (400)",
       "name": "UZ15 - Razvrščanje - Neveljaven kriterij (400)",
       "event": [
         {
@@ -2057,6 +2116,7 @@
       }
     },
     {
+      "_comment": "UZ15: Neveljavna smer (400)",
       "name": "UZ15 - Razvrščanje - Neveljavna smer (400)",
       "event": [
         {
@@ -2091,6 +2151,7 @@
       }
     },
     {
+      "_comment": "=== UZ16: GRADIVA (za Azure CD potrebuje src: tests/postman/testno-gradivo.txt) ===",
       "name": "UZ16 - Nalaganje gradiv - Brez datoteke (400)",
       "event": [
         {
@@ -2128,43 +2189,47 @@
         }
       }
     },
-{
-  "name": "UZ16 - Nalaganje gradiv - Uspeh (200)",
-  "event": [
     {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "pm.test('Status je 200', function () {",
-          "    pm.response.to.have.status(200);",
-          "});",
-          "pm.test('Odgovor vsebuje Id naloženega gradiva', function () {",
-          "    const json = pm.response.json();",
-          "    pm.expect(json.gradivoId).to.be.a('number');",
-          "    pm.collectionVariables.set('gradivoId', json.gradivoId);",
-          "});"
-        ]
+      "_comment": "UZ16: Nalaganje gradiv - Uspeh (200) -> VRNJEN src za Azure CD",
+      "name": "UZ16 - Nalaganje gradiv - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor vsebuje Id naloženega gradiva', function () { const json = pm.response.json(); pm.expect(json.gradivoId).to.be.a('number'); pm.collectionVariables.set('gradivoId', json.gradivoId); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "datoteka",
+              "type": "file",
+              "src": "tests/postman/testno-gradivo.txt"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/gradiva",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva"
+          ]
+        }
       }
-    }
-  ],
-  "request": {
-    "method": "POST",
-    "header": [],
-    "body": {
-      "mode": "formdata",
-      "formdata": [
-        { "key": "datoteka", "type": "file" }
-      ]
     },
-    "url": {
-      "raw": "{{baseUrl}}/gradiva",
-      "host": ["{{baseUrl}}"],
-      "path": ["gradiva"]
-    }
-  }
-},
     {
+      "_comment": "UZ16: Pregled gradiv (200)",
       "name": "UZ16 - Pregled gradiv - Seznam vsebuje naloženo datoteko (200)",
       "event": [
         {
@@ -2193,6 +2258,7 @@
       }
     },
     {
+      "_comment": "UZ16: Prenos gradiva - Uspeh (200)",
       "name": "UZ16 - Prenos gradiva - Uspeh (200)",
       "event": [
         {
@@ -2222,6 +2288,7 @@
       }
     },
     {
+      "_comment": "UZ16: Prenos neobstoječega gradiva (404)",
       "name": "UZ16 - Prenos gradiva - Neobstoječe gradivo (404)",
       "event": [
         {
@@ -2250,6 +2317,7 @@
       }
     },
     {
+      "_comment": "UZ16: Brisanje gradiva (200)",
       "name": "UZ16 - Brisanje gradiva - Uspeh (200)",
       "event": [
         {
@@ -2278,6 +2346,7 @@
       }
     },
     {
+      "_comment": "UZ16: Brisanje že izbrisanega gradiva (404)",
       "name": "UZ16 - Brisanje gradiva - Že izbrisano gradivo (404)",
       "event": [
         {
@@ -2306,6 +2375,7 @@
       }
     },
     {
+      "_comment": "=== UZ3: ODJAVA & 401 TESTI BREZ PRIJAVE ===",
       "name": "UZ3 - Odjava - Uspeh (200)",
       "event": [
         {
@@ -2334,6 +2404,7 @@
       }
     },
     {
+      "_comment": "401: Profil",
       "name": "UZ7 - Vrsta profila - Neprijavljen (401)",
       "event": [
         {
@@ -2361,6 +2432,7 @@
       }
     },
     {
+      "_comment": "401: Košarica POST",
       "name": "UZ10 - Nakup knjig - Dodajanje v košarico brez prijave (401)",
       "event": [
         {
@@ -2397,6 +2469,7 @@
       }
     },
     {
+      "_comment": "401: Košarica GET",
       "name": "UZ11 - Pregled košarice - Brez prijave (401)",
       "event": [
         {
@@ -2424,6 +2497,7 @@
       }
     },
     {
+      "_comment": "401: Naročilo POST",
       "name": "UZ10 - Nakup knjig - Zaključek naročila brez prijave (401)",
       "event": [
         {
@@ -2451,6 +2525,7 @@
       }
     },
     {
+      "_comment": "401: Preklic naročila",
       "name": "UZ13 - Preklic naročila - Brez prijave (401)",
       "event": [
         {
@@ -2480,6 +2555,7 @@
       }
     },
     {
+      "_comment": "401: Brisanje knjige",
       "name": "UZ12 - Brisanje knjig - Brez prijave (401)",
       "event": [
         {
@@ -2508,6 +2584,7 @@
       }
     },
     {
+      "_comment": "401: Ocena knjige",
       "name": "UZ17 - Ocenjevanje knjig - Brez prijave (401)",
       "event": [
         {
@@ -2546,6 +2623,7 @@
       }
     },
     {
+      "_comment": "401: Komentar POST",
       "name": "UZ18 - Komentiranje knjig - Brez prijave (401)",
       "event": [
         {
@@ -2584,6 +2662,7 @@
       }
     },
     {
+      "_comment": "401: Komentar PUT",
       "name": "UZ19 - Urejanje komentarjev - Brez prijave (401)",
       "event": [
         {
@@ -2621,6 +2700,7 @@
       }
     },
     {
+      "_comment": "401: Komentar DELETE",
       "name": "UZ19 - Brisanje komentarjev - Brez prijave (401)",
       "event": [
         {
@@ -2649,6 +2729,7 @@
       }
     },
     {
+      "_comment": "401: Gradiva POST",
       "name": "UZ16 - Nalaganje gradiv - Brez prijave (401)",
       "event": [
         {
@@ -2686,6 +2767,7 @@
       }
     },
     {
+      "_comment": "401: Gradiva GET",
       "name": "UZ16 - Pregled gradiv - Brez prijave (401)",
       "event": [
         {
@@ -2713,6 +2795,7 @@
       }
     },
     {
+      "_comment": "401: Gradiva GET id",
       "name": "UZ16 - Prenos gradiva - Brez prijave (401)",
       "event": [
         {
@@ -2741,6 +2824,7 @@
       }
     },
     {
+      "_comment": "401: Gradiva DELETE",
       "name": "UZ16 - Brisanje gradiva - Brez prijave (401)",
       "event": [
         {
@@ -2769,6 +2853,7 @@
       }
     },
     {
+      "_comment": "401: Vračilo izposoje",
       "name": "UZ21 - Vračilo izposoje - Brez prijave (401)",
       "event": [
         {
@@ -2798,6 +2883,7 @@
       }
     },
     {
+      "_comment": "401: Rezervacija POST",
       "name": "UZ22 - Rezervacija knjige - Brez prijave (401)",
       "event": [
         {
@@ -2827,6 +2913,7 @@
       }
     },
     {
+      "_comment": "401: Rezervacije GET",
       "name": "UZ22 - Pregled rezervacij - Brez prijave (401)",
       "event": [
         {
@@ -2854,6 +2941,7 @@
       }
     },
     {
+      "_comment": "401: Seznam prebranih GET",
       "name": "UZ26 - Pregled seznama prebranih - Brez prijave (401)",
       "event": [
         {
@@ -2881,6 +2969,7 @@
       }
     },
     {
+      "_comment": "401: Priporočila GET",
       "name": "UZ27 - Priporočila knjig - Brez prijave (401)",
       "event": [
         {
@@ -2909,6 +2998,7 @@
       }
     },
     {
+      "_comment": "401: Odkup GET",
       "name": "UZ28 - Pregled oddanih knjig v odkup - Brez prijave (401)",
       "event": [
         {
@@ -2936,6 +3026,7 @@
       }
     },
     {
+      "_comment": "401: Odkup POST",
       "name": "UZ28 - Oddaja svoje knjige v odkup - Brez prijave (401)",
       "event": [
         {
@@ -2972,6 +3063,7 @@
       }
     },
     {
+      "_comment": "401: Nastavitve obvestil GET",
       "name": "UZ29 - Pregled nastavitev obvestil - Brez prijave (401)",
       "event": [
         {
@@ -2999,6 +3091,7 @@
       }
     },
     {
+      "_comment": "401: Nastavitve obvestil PUT",
       "name": "UZ29 - Shranjevanje nastavitev obvestil - Brez prijave (401)",
       "event": [
         {
@@ -3035,6 +3128,7 @@
       }
     },
     {
+      "_comment": "=== UZ5 & UZ6: PONASTAVITEV GESLA & BRISANJE RAČUNA ===",
       "name": "UZ5 - Ponastavitev gesla - Uspeh (200)",
       "event": [
         {
@@ -3072,6 +3166,7 @@
       }
     },
     {
+      "_comment": "UZ5: Neobstoječ uporabnik (400)",
       "name": "UZ5 - Ponastavitev gesla - Neobstoječ uporabnik (400)",
       "event": [
         {
@@ -3108,6 +3203,7 @@
       }
     },
     {
+      "_comment": "UZ2: Prijava z novim geslom (200)",
       "name": "UZ2 - Prijava z novim geslom - Uspeh (200)",
       "event": [
         {
@@ -3144,6 +3240,7 @@
       }
     },
     {
+      "_comment": "UZ6: Brisanje računa - napačno geslo (400)",
       "name": "UZ6 - Brisanje računa - Napačno geslo (400)",
       "event": [
         {
@@ -3180,6 +3277,7 @@
       }
     },
     {
+      "_comment": "UZ6: Brisanje računa - Uspeh (200)",
       "name": "UZ6 - Brisanje računa - Uspeh (200)",
       "event": [
         {
