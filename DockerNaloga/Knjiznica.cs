@@ -985,4 +985,46 @@ public static object PregledKontaktov()
         return ukaz.ExecuteNonQuery() > 0;
     }
 
+    public static void Inicializiraj()
+    {
+        using var povezava = Odpri();
+        using var ukaz = povezava.CreateCommand();
+        ukaz.CommandText = @"
+            CREATE TABLE IF NOT EXISTS NastavitveObvestil (
+                id_obvestilo INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                OpomnikRoka INTEGER NOT NULL DEFAULT 1,
+                Priporocila INTEGER NOT NULL DEFAULT 1,
+                Rezervacije INTEGER NOT NULL DEFAULT 1
+            );
+
+            CREATE TABLE IF NOT EXISTS Seznam (
+                id_seznam INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                KnjigaId INTEGER NOT NULL,
+                Tip TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS Rezervacija (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                KnjigaId INTEGER NOT NULL,
+                Datum TEXT NOT NULL DEFAULT (datetime('now')),
+                Status TEXT NOT NULL DEFAULT 'aktivna'
+            );
+
+            CREATE TABLE IF NOT EXISTS OdkupKnjige (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UporabnikId INTEGER NOT NULL,
+                Naslov TEXT NOT NULL,
+                Avtor TEXT NOT NULL,
+                Zanr TEXT,
+                Leto INTEGER,
+                Opis TEXT,
+                Slika TEXT,
+                OcenjenaVrednost NUMERIC,
+                Status TEXT NOT NULL DEFAULT 'oddana'
+            );";
+        ukaz.ExecuteNonQuery();
+    }
 }
