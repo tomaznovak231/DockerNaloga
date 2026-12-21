@@ -2,6 +2,7 @@ name: Unit testi
 
 on:
   push:
+    branches-ignore: [main]
   pull_request:
 
 permissions:
@@ -34,7 +35,7 @@ jobs:
           cat coverage/Summary.txt
 
       - name: Poročilo o testih
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v2
         if: always()
         with:
           name: Rezultati testov

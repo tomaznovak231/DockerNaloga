@@ -50,11 +50,17 @@ jobs:
               echo "Aplikacija teče na http://localhost:8080"
               break
             fi
+            if [ "$i" -eq 30 ]; then
+              echo "Aplikacija se ni dvignila v 30s"
+              docker logs knjige-func-test || true
+              exit 1
+            fi
             sleep 1
           done
 
       - name: Funkcionalni testi (Newman)
         run: >
+          mkdir -p NewmanResults &&
           newman run tests/postman/RGIS_API.postman_collection.json
           --env-var "baseUrl=http://localhost:8080"
           --reporters cli,junit,htmlextra
@@ -103,8 +109,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
       - uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.APP_NAME }}
