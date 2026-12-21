@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "RGIS API - Funkcionalni testi (UZ1-9, UZ20)",
+    "name": "RGIS API - Funkcionalni testi (UZ1-UZ30)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -31,6 +31,11 @@
     },
     {
       "key": "bookId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "gradivoId",
       "value": "1",
       "type": "string"
     }
@@ -95,9 +100,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri podvojenem emailu', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 pri podvojenem emailu', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -133,9 +136,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri prekratkem geslu', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 pri prekratkem geslu', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -171,9 +172,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 pri napačnem geslu', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 pri napačnem geslu', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -209,9 +208,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Odgovor vsebuje podatke uporabnika brez gesla', function () {",
               "    const json = pm.response.json();",
               "    pm.expect(json).to.have.property('id');",
@@ -247,19 +244,50 @@
       }
     },
     {
-      "name": "UZ8 - Pregled izposoj - Uspeh (200)",
+      "name": "UZ30 - Kontakti - Pregled (200)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200 - pregled izposoj', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor za pregled izposoj je seznam', function () {",
-              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor vsebuje podatke podjetja in seznam zaposlenih', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('podjetje');",
+              "    pm.expect(json.podjetje).to.have.property('ime');",
+              "    pm.expect(json.podjetje).to.have.property('email');",
+              "    pm.expect(json.podjetje).to.have.property('telefon');",
+              "    pm.expect(json.zaposleni).to.be.an('array');",
               "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/kontakti",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kontakti"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ24 (UZ8) - Pregled izposoj - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200 - pregled izposoj', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor za pregled izposoj je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
             ]
           }
         }
@@ -279,19 +307,15 @@
       }
     },
     {
-      "name": "UZ8 - Pregled opomnikov - Uspeh (200)",
+      "name": "UZ25 (UZ8) - Pregled opomnikov - Uspeh (200)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200 - opomniki', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor za opomniki je seznam', function () {",
-              "    pm.expect(pm.response.json()).to.be.an('array');",
-              "});"
+              "pm.test('Status je 200 - opomniki', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor za opomniki je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
             ]
           }
         }
@@ -312,19 +336,15 @@
       }
     },
     {
-      "name": "UZ6 - Pregled seznama želim prebrati - Uspeh (200)",
+      "name": "UZ26 (UZ6) - Pregled seznama želim prebrati - Uspeh (200)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200 - seznam želim prebrati', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor za seznam želim prebrati je seznam', function () {",
-              "    pm.expect(pm.response.json()).to.be.an('array');",
-              "});"
+              "pm.test('Status je 200 - seznam želim prebrati', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor za seznam želim prebrati je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
             ]
           }
         }
@@ -344,16 +364,14 @@
       }
     },
     {
-      "name": "UZ6 - Dodajanje neobstoječe knjige na seznam (400)",
+      "name": "UZ26 (UZ6) - Dodajanje neobstoječe knjige na seznam želim prebrati (400)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -374,16 +392,14 @@
       }
     },
     {
-      "name": "UZ6 - Odstranjevanje neobstoječega vnosa s seznama (404)",
+      "name": "UZ26 (UZ6) - Odstranjevanje neobstoječega vnosa s seznama želim prebrati (404)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za neobstoječ vnos', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
+              "pm.test('Status je 404 za neobstoječ vnos', function () { pm.response.to.have.status(404); });"
             ]
           }
         }
@@ -404,16 +420,98 @@
       }
     },
     {
-      "name": "UZ9 - Podaljšanje neobstoječe izposoje (400)",
+      "name": "UZ26 - Pregled seznama prebranih - Uspeh (200)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječo izposojo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-prebrano",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-prebrano"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ26 - Dodajanje neobstoječe knjige na seznam prebranih (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-prebrano/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-prebrano",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ26 - Odstranjevanje neobstoječega vnosa s seznama prebranih (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 404 za neobstoječ vnos', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-prebrano/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-prebrano",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ23 (UZ9) - Podaljšanje neobstoječe izposoje (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo izposojo', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -435,6 +533,328 @@
       }
     },
     {
+      "name": "UZ21 - Vračilo neobstoječe izposoje (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo izposojo', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/izposoje/999999/vrni",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "izposoje",
+            "999999",
+            "vrni"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ22 - Pregled rezervacij - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/rezervacije",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rezervacije"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ22 - Rezervacija neobstoječe knjige (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/999999/rezervacija",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "rezervacija"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ27 - Priporočila knjig - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/priporocila",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "priporocila"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ28 - Pregled oddanih knjig v odkup - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor je seznam', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/odkup-knjig",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odkup-knjig"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ28 - Oddaja svoje knjige v odkup - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor potrjuje oddajo', function () { pm.expect(pm.response.text()).to.include('oddana'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"naslov\": \"Stara knjiga\",\n  \"avtor\": \"Janez Novak\",\n  \"zanr\": \"Roman\",\n  \"leto\": 1998,\n  \"opis\": \"Dobro ohranjena\",\n  \"fotografija\": null,\n  \"imeDatoteke\": null\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/odkup-knjig",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odkup-knjig"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ28 - Oddaja svoje knjige - Manjka naslov/avtor (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri praznem naslovu', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"naslov\": \"\",\n  \"avtor\": \"\",\n  \"zanr\": \"Roman\",\n  \"leto\": 2000,\n  \"opis\": \"Brez naslova\",\n  \"fotografija\": null,\n  \"imeDatoteke\": null\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/odkup-knjig",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odkup-knjig"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ28 - Oddaja svoje knjige - Neveljaven Base64 (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 400 pri neveljavnem Base64', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"naslov\": \"Knjiga s slabo sliko\",\n  \"avtor\": \"Avtor\",\n  \"zanr\": \"Tehnika\",\n  \"leto\": 2020,\n  \"opis\": \"Test\",\n  \"fotografija\": \"!!!ni-base64!!!\",\n  \"imeDatoteke\": \"slika.png\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/odkup-knjig",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odkup-knjig"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ29 - Pregled nastavitev obvestil - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor vsebuje vse tri nastavitve', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('opomnikRoka');",
+              "    pm.expect(json).to.have.property('priporocila');",
+              "    pm.expect(json).to.have.property('rezervacije');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nastavitve-obvestil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nastavitve-obvestil"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ29 - Shranjevanje nastavitev obvestil - Uspeh (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor potrjuje shranjevanje', function () { pm.expect(pm.response.text()).to.include('shranjene'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"opomnikRoka\": true,\n  \"priporocila\": false,\n  \"rezervacije\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/nastavitve-obvestil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nastavitve-obvestil"
+          ]
+        }
+      }
+    },
+    {
       "name": "UZ7 - Vrsta profila - Pregled profila (200)",
       "event": [
         {
@@ -442,14 +862,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Profil vsebuje vlogo uporabnika', function () {",
-              "    const json = pm.response.json();",
-              "    pm.expect(json).to.have.property('vloga');",
-              "    pm.expect(json.vloga).to.be.a('string').and.not.be.empty;",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Profil vsebuje vlogo uporabnika', function () { const json = pm.response.json(); pm.expect(json).to.have.property('vloga'); pm.expect(json.vloga).to.be.a('string').and.not.be.empty; });"
             ]
           }
         }
@@ -476,12 +890,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Profil je posodobljen', function () {",
-              "    pm.expect(pm.response.text()).to.include('Profil posodobljen');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Profil je posodobljen', function () { pm.expect(pm.response.text()).to.include('Profil posodobljen'); });"
             ]
           }
         }
@@ -517,9 +927,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri praznem imenu', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 pri praznem imenu', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -555,9 +963,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () {",
-              "    pm.response.to.have.status(403);",
-              "});"
+              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () { pm.response.to.have.status(403); });"
             ]
           }
         }
@@ -593,12 +999,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor je seznam (array)', function () {",
-              "    pm.expect(pm.response.json()).to.be.an('array');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor je seznam (array)', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
             ]
           }
         }
@@ -632,13 +1034,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Vrne prazen seznam za neobstojec niz', function () {",
-              "    const json = pm.response.json();",
-              "    pm.expect(json).to.be.an('array').that.is.empty;",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Vrne prazen seznam za neobstojec niz', function () { pm.expect(pm.response.json()).to.be.an('array').that.is.empty; });"
             ]
           }
         }
@@ -672,9 +1069,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -703,14 +1098,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Nova košarica nima postavk in je skupaj 0', function () {",
-              "    const json = pm.response.json();",
-              "    pm.expect(json.postavke).to.be.an('array').that.is.empty;",
-              "    pm.expect(json.skupaj).to.eql(0);",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Nova košarica nima postavk in je skupaj 0', function () { const json = pm.response.json(); pm.expect(json.postavke).to.be.an('array').that.is.empty; pm.expect(json.skupaj).to.eql(0); });"
             ]
           }
         }
@@ -720,8 +1109,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/kosarica",
-          "host": ["{{baseUrl}}"],
-          "path": ["kosarica"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kosarica"
+          ]
         }
       }
     },
@@ -733,12 +1126,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri količini 0', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da mora biti količina vsaj 1', function () {",
-              "    pm.expect(pm.response.text()).to.include('vsaj 1');",
-              "});"
+              "pm.test('Status je 400 pri količini 0', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da mora biti količina vsaj 1', function () { pm.expect(pm.response.text()).to.include('vsaj 1'); });"
             ]
           }
         }
@@ -746,7 +1135,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -754,8 +1146,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/kosarica",
-          "host": ["{{baseUrl}}"],
-          "path": ["kosarica"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kosarica"
+          ]
         }
       }
     },
@@ -767,12 +1163,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
-              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
-              "});"
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () { pm.expect(pm.response.text()).to.include('ne obstaja'); });"
             ]
           }
         }
@@ -780,7 +1172,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -788,8 +1183,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/kosarica",
-          "host": ["{{baseUrl}}"],
-          "path": ["kosarica"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kosarica"
+          ]
         }
       }
     },
@@ -801,12 +1200,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za knjigo, ki ni v košarici', function () {",
-              "    pm.response.to.have.status(404);",
-              "});",
-              "pm.test('Sporočilo pove, da knjige ni v košarici', function () {",
-              "    pm.expect(pm.response.text()).to.include('ni v košarici');",
-              "});"
+              "pm.test('Status je 404 za knjigo, ki ni v košarici', function () { pm.response.to.have.status(404); });",
+              "pm.test('Sporočilo pove, da knjige ni v košarici', function () { pm.expect(pm.response.text()).to.include('ni v košarici'); });"
             ]
           }
         }
@@ -816,8 +1211,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/kosarica/999999",
-          "host": ["{{baseUrl}}"],
-          "path": ["kosarica", "999999"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kosarica",
+            "999999"
+          ]
         }
       }
     },
@@ -829,12 +1229,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri prazni košarici', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da je košarica prazna', function () {",
-              "    pm.expect(pm.response.text()).to.include('prazna');",
-              "});"
+              "pm.test('Status je 400 pri prazni košarici', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da je košarica prazna', function () { pm.expect(pm.response.text()).to.include('prazna'); });"
             ]
           }
         }
@@ -844,8 +1240,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/narocilo",
-          "host": ["{{baseUrl}}"],
-          "path": ["narocilo"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "narocilo"
+          ]
         }
       }
     },
@@ -857,12 +1257,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječe naročilo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da naročilo ne obstaja', function () {",
-              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
-              "});"
+              "pm.test('Status je 400 za neobstoječe naročilo', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da naročilo ne obstaja', function () { pm.expect(pm.response.text()).to.include('ne obstaja'); });"
             ]
           }
         }
@@ -872,8 +1268,14 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/narocilo/999999/preklic",
-          "host": ["{{baseUrl}}"],
-          "path": ["narocilo", "999999", "preklic"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "narocilo",
+            "999999",
+            "preklic"
+          ]
         }
       }
     },
@@ -885,9 +1287,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () {",
-              "    pm.response.to.have.status(403);",
-              "});"
+              "pm.test('Status je 403 za uporabnika brez vloge zaposleni', function () { pm.response.to.have.status(403); });"
             ]
           }
         }
@@ -897,8 +1297,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}"
+          ]
         }
       }
     },
@@ -910,12 +1315,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri oceni 0', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () {",
-              "    pm.expect(pm.response.text()).to.include('od 1 do 5');",
-              "});"
+              "pm.test('Status je 400 pri oceni 0', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () { pm.expect(pm.response.text()).to.include('od 1 do 5'); });"
             ]
           }
         }
@@ -923,7 +1324,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -931,8 +1335,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}", "ocena"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "ocena"
+          ]
         }
       }
     },
@@ -944,12 +1354,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri oceni 6', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () {",
-              "    pm.expect(pm.response.text()).to.include('od 1 do 5');",
-              "});"
+              "pm.test('Status je 400 pri oceni 6', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da mora biti ocena od 1 do 5', function () { pm.expect(pm.response.text()).to.include('od 1 do 5'); });"
             ]
           }
         }
@@ -957,7 +1363,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -965,8 +1374,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}", "ocena"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "ocena"
+          ]
         }
       }
     },
@@ -978,12 +1393,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
-              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
-              "});"
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () { pm.expect(pm.response.text()).to.include('ne obstaja'); });"
             ]
           }
         }
@@ -991,7 +1402,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -999,8 +1413,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/999999/ocena",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "999999", "ocena"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "ocena"
+          ]
         }
       }
     },
@@ -1012,12 +1432,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(404);",
-              "});",
-              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
-              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
-              "});"
+              "pm.test('Status je 404 za neobstoječo knjigo', function () { pm.response.to.have.status(404); });",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () { pm.expect(pm.response.text()).to.include('ne obstaja'); });"
             ]
           }
         }
@@ -1027,8 +1443,14 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/999999/ocena",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "999999", "ocena"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "ocena"
+          ]
         }
       }
     },
@@ -1040,12 +1462,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri praznem komentarju', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () {",
-              "    pm.expect(pm.response.text()).to.include('prazen');",
-              "});"
+              "pm.test('Status je 400 pri praznem komentarju', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () { pm.expect(pm.response.text()).to.include('prazen'); });"
             ]
           }
         }
@@ -1053,7 +1471,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1061,8 +1482,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}", "komentarji"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "komentarji"
+          ]
         }
       }
     },
@@ -1074,7 +1501,6 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// Komentar z 501 znaki (meja je 500).",
               "pm.collectionVariables.set('dolgKomentar', 'a'.repeat(501));"
             ]
           }
@@ -1084,12 +1510,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri komentarju z 501 znaki', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da je komentar predolg', function () {",
-              "    pm.expect(pm.response.text()).to.include('predolg');",
-              "});"
+              "pm.test('Status je 400 pri komentarju z 501 znaki', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da je komentar predolg', function () { pm.expect(pm.response.text()).to.include('predolg'); });"
             ]
           }
         }
@@ -1097,7 +1519,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1105,8 +1530,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}", "komentarji"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "komentarji"
+          ]
         }
       }
     },
@@ -1118,12 +1549,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () {",
-              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
-              "});"
+              "pm.test('Status je 400 za neobstoječo knjigo', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da knjiga ne obstaja', function () { pm.expect(pm.response.text()).to.include('ne obstaja'); });"
             ]
           }
         }
@@ -1131,7 +1558,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1139,8 +1569,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/999999/komentarji",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "999999", "komentarji"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "komentarji"
+          ]
         }
       }
     },
@@ -1152,9 +1588,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za neobstoječo knjigo', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
+              "pm.test('Status je 404 za neobstoječo knjigo', function () { pm.response.to.have.status(404); });"
             ]
           }
         }
@@ -1164,8 +1598,14 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/999999/komentarji",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "999999", "komentarji"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "999999",
+            "komentarji"
+          ]
         }
       }
     },
@@ -1177,12 +1617,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za neobstoječ komentar', function () {",
-              "    pm.response.to.have.status(404);",
-              "});",
-              "pm.test('Sporočilo pove, da komentar ne obstaja', function () {",
-              "    pm.expect(pm.response.text()).to.include('ne obstaja');",
-              "});"
+              "pm.test('Status je 404 za neobstoječ komentar', function () { pm.response.to.have.status(404); });",
+              "pm.test('Sporočilo pove, da komentar ne obstaja', function () { pm.expect(pm.response.text()).to.include('ne obstaja'); });"
             ]
           }
         }
@@ -1190,7 +1626,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1198,8 +1637,13 @@
         },
         "url": {
           "raw": "{{baseUrl}}/komentarji/999999",
-          "host": ["{{baseUrl}}"],
-          "path": ["komentarji", "999999"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "komentarji",
+            "999999"
+          ]
         }
       }
     },
@@ -1211,12 +1655,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri praznem besedilu', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () {",
-              "    pm.expect(pm.response.text()).to.include('prazen');",
-              "});"
+              "pm.test('Status je 400 pri praznem besedilu', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da komentar ne sme biti prazen', function () { pm.expect(pm.response.text()).to.include('prazen'); });"
             ]
           }
         }
@@ -1224,7 +1664,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1232,8 +1675,13 @@
         },
         "url": {
           "raw": "{{baseUrl}}/komentarji/999999",
-          "host": ["{{baseUrl}}"],
-          "path": ["komentarji", "999999"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "komentarji",
+            "999999"
+          ]
         }
       }
     },
@@ -1245,9 +1693,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za neobstoječ komentar', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
+              "pm.test('Status je 404 za neobstoječ komentar', function () { pm.response.to.have.status(404); });"
             ]
           }
         }
@@ -1257,8 +1703,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/komentarji/999999",
-          "host": ["{{baseUrl}}"],
-          "path": ["komentarji", "999999"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "komentarji",
+            "999999"
+          ]
         }
       }
     },
@@ -1270,14 +1721,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor vsebuje seznam knjig in njihovo število', function () {",
-              "    const json = pm.response.json();",
-              "    pm.expect(json.knjige).to.be.an('array');",
-              "    pm.expect(json.stevilo).to.eql(json.knjige.length);",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor vsebuje seznam knjig in njihovo število', function () { const json = pm.response.json(); pm.expect(json.knjige).to.be.an('array'); pm.expect(json.stevilo).to.eql(json.knjige.length); });"
             ]
           }
         }
@@ -1287,8 +1732,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ]
         }
       }
     },
@@ -1300,15 +1749,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Prazen seznam in obvestilo, da ni zadetkov', function () {",
-              "    const json = pm.response.json();",
-              "    pm.expect(json.knjige).to.be.an('array').that.is.empty;",
-              "    pm.expect(json.stevilo).to.eql(0);",
-              "    pm.expect(json.sporocilo).to.include('Ni zadetkov');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Prazen seznam in obvestilo, da ni zadetkov', function () { const json = pm.response.json(); pm.expect(json.knjige).to.be.an('array').that.is.empty; pm.expect(json.stevilo).to.eql(0); pm.expect(json.sporocilo).to.include('Ni zadetkov'); });"
             ]
           }
         }
@@ -1318,10 +1760,17 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?zanr=NeobstojecZanrXYZ999",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "zanr", "value": "NeobstojecZanrXYZ999" }
+            {
+              "key": "zanr",
+              "value": "NeobstojecZanrXYZ999"
+            }
           ]
         }
       }
@@ -1334,16 +1783,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Vse knjige ustrezajo žanru, razponu cene in zalogi', function () {",
-              "    pm.response.json().knjige.forEach(function (k) {",
-              "        pm.expect(k.zanr.toLowerCase()).to.eql('tehnika');",
-              "        pm.expect(k.cena).to.be.within(1, 100);",
-              "        pm.expect(k.naZalogi).to.be.true;",
-              "    });",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Vse knjige ustrezajo žanru, razponu cene in zalogi', function () { pm.response.json().knjige.forEach(function (k) { pm.expect(k.zanr.toLowerCase()).to.eql('tehnika'); pm.expect(k.cena).to.be.within(1, 100); pm.expect(k.naZalogi).to.be.true; }); });"
             ]
           }
         }
@@ -1353,13 +1794,29 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?zanr=Tehnika&cenaOd=1&cenaDo=100&naZalogi=true",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "zanr", "value": "Tehnika" },
-            { "key": "cenaOd", "value": "1" },
-            { "key": "cenaDo", "value": "100" },
-            { "key": "naZalogi", "value": "true" }
+            {
+              "key": "zanr",
+              "value": "Tehnika"
+            },
+            {
+              "key": "cenaOd",
+              "value": "1"
+            },
+            {
+              "key": "cenaDo",
+              "value": "100"
+            },
+            {
+              "key": "naZalogi",
+              "value": "true"
+            }
           ]
         }
       }
@@ -1372,12 +1829,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za cenaOd večji od cenaDo', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da je najmanjša cena prevelika', function () {",
-              "    pm.expect(pm.response.text()).to.include('Najmanj');",
-              "});"
+              "pm.test('Status je 400 za cenaOd večji od cenaDo', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da je najmanjša cena prevelika', function () { pm.expect(pm.response.text()).to.include('Najmanj'); });"
             ]
           }
         }
@@ -1387,11 +1840,21 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?cenaOd=50&cenaDo=10",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "cenaOd", "value": "50" },
-            { "key": "cenaDo", "value": "10" }
+            {
+              "key": "cenaOd",
+              "value": "50"
+            },
+            {
+              "key": "cenaDo",
+              "value": "10"
+            }
           ]
         }
       }
@@ -1404,12 +1867,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za negativno ceno', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da cena ne sme biti negativna', function () {",
-              "    pm.expect(pm.response.text()).to.include('negativna');",
-              "});"
+              "pm.test('Status je 400 za negativno ceno', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da cena ne sme biti negativna', function () { pm.expect(pm.response.text()).to.include('negativna'); });"
             ]
           }
         }
@@ -1419,10 +1878,17 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?cenaOd=-5",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "cenaOd", "value": "-5" }
+            {
+              "key": "cenaOd",
+              "value": "-5"
+            }
           ]
         }
       }
@@ -1435,11 +1901,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Cene si sledijo od najvišje do najnižje', function () {",
-              "    const vrednosti = pm.response.json().knjige.map(k => (x => x)(k.cena));",
+              "    const vrednosti = pm.response.json().knjige.map(k => k.cena);",
               "    for (let i = 1; i < vrednosti.length; i++) {",
               "        pm.expect(vrednosti[i - 1] >= vrednosti[i]).to.be.true;",
               "    }",
@@ -1453,11 +1917,21 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?razvrsti=cena&smer=padajoce",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "razvrsti", "value": "cena" },
-            { "key": "smer", "value": "padajoce" }
+            {
+              "key": "razvrsti",
+              "value": "cena"
+            },
+            {
+              "key": "smer",
+              "value": "padajoce"
+            }
           ]
         }
       }
@@ -1470,11 +1944,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Naslovi si sledijo po abecedi', function () {",
-              "    const vrednosti = pm.response.json().knjige.map(k => k => k.naslov.toLowerCase());",
+              "    const vrednosti = pm.response.json().knjige.map(k => k.naslov.toLowerCase());",
               "    for (let i = 1; i < vrednosti.length; i++) {",
               "        pm.expect(vrednosti[i - 1] <= vrednosti[i]).to.be.true;",
               "    }",
@@ -1488,11 +1960,21 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?razvrsti=naslov&smer=narascajoce",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "razvrsti", "value": "naslov" },
-            { "key": "smer", "value": "narascajoce" }
+            {
+              "key": "razvrsti",
+              "value": "naslov"
+            },
+            {
+              "key": "smer",
+              "value": "narascajoce"
+            }
           ]
         }
       }
@@ -1505,11 +1987,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Ocene si sledijo od najvišje do najnižje', function () {",
-              "    const vrednosti = pm.response.json().knjige.map(k => (x => x)(k.povprecnaOcena));",
+              "    const vrednosti = pm.response.json().knjige.map(k => k.povprecnaOcena);",
               "    for (let i = 1; i < vrednosti.length; i++) {",
               "        pm.expect(vrednosti[i - 1] >= vrednosti[i]).to.be.true;",
               "    }",
@@ -1523,11 +2003,21 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?razvrsti=ocena&smer=padajoce",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "razvrsti", "value": "ocena" },
-            { "key": "smer", "value": "padajoce" }
+            {
+              "key": "razvrsti",
+              "value": "ocena"
+            },
+            {
+              "key": "smer",
+              "value": "padajoce"
+            }
           ]
         }
       }
@@ -1540,12 +2030,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neznan kriterij', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo našteje dovoljene kriterije', function () {",
-              "    pm.expect(pm.response.text()).to.include('naslov, cena');",
-              "});"
+              "pm.test('Status je 400 za neznan kriterij', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo našteje dovoljene kriterije', function () { pm.expect(pm.response.text()).to.include('naslov, cena'); });"
             ]
           }
         }
@@ -1555,10 +2041,17 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?razvrsti=barva",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "razvrsti", "value": "barva" }
+            {
+              "key": "razvrsti",
+              "value": "barva"
+            }
           ]
         }
       }
@@ -1571,12 +2064,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neznano smer', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo našteje dovoljeni smeri', function () {",
-              "    pm.expect(pm.response.text()).to.include('narascajoce');",
-              "});"
+              "pm.test('Status je 400 za neznano smer', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo našteje dovoljeni smeri', function () { pm.expect(pm.response.text()).to.include('narascajoce'); });"
             ]
           }
         }
@@ -1586,10 +2075,17 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige?smer=navzgor",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige"
+          ],
           "query": [
-            { "key": "smer", "value": "navzgor" }
+            {
+              "key": "smer",
+              "value": "navzgor"
+            }
           ]
         }
       }
@@ -1602,12 +2098,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 če zahtevek ne vsebuje datoteke', function () {",
-              "    pm.response.to.have.status(400);",
-              "});",
-              "pm.test('Sporočilo pove, da datoteka manjka', function () {",
-              "    pm.expect(pm.response.text()).to.include('Datoteka manjka');",
-              "});"
+              "pm.test('Status je 400 če zahtevek ne vsebuje datoteke', function () { pm.response.to.have.status(400); });",
+              "pm.test('Sporočilo pove, da datoteka manjka', function () { pm.expect(pm.response.text()).to.include('Datoteka manjka'); });"
             ]
           }
         }
@@ -1618,52 +2110,60 @@
         "body": {
           "mode": "formdata",
           "formdata": [
-            { "key": "opis", "value": "Zahtevek brez datoteke", "type": "text" }
+            {
+              "key": "opis",
+              "value": "Zahtevek brez datoteke",
+              "type": "text"
+            }
           ]
         },
         "url": {
           "raw": "{{baseUrl}}/gradiva",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva"
+          ]
         }
       }
     },
+{
+  "name": "UZ16 - Nalaganje gradiv - Uspeh (200)",
+  "event": [
     {
-      "name": "UZ16 - Nalaganje gradiv - Uspeh (200)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor vsebuje Id naloženega gradiva', function () {",
-              "    const json = pm.response.json();",
-              "    pm.expect(json.gradivoId).to.be.a('number');",
-              "    pm.collectionVariables.set('gradivoId', json.gradivoId);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            { "key": "datoteka", "type": "file", "src": "tests/postman/testno-gradivo.txt" }
-          ]
-        },
-        "url": {
-          "raw": "{{baseUrl}}/gradiva",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva"]
-        }
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Status je 200', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test('Odgovor vsebuje Id naloženega gradiva', function () {",
+          "    const json = pm.response.json();",
+          "    pm.expect(json.gradivoId).to.be.a('number');",
+          "    pm.collectionVariables.set('gradivoId', json.gradivoId);",
+          "});"
+        ]
       }
+    }
+  ],
+  "request": {
+    "method": "POST",
+    "header": [],
+    "body": {
+      "mode": "formdata",
+      "formdata": [
+        { "key": "datoteka", "type": "file" }
+      ]
     },
+    "url": {
+      "raw": "{{baseUrl}}/gradiva",
+      "host": ["{{baseUrl}}"],
+      "path": ["gradiva"]
+    }
+  }
+},
     {
       "name": "UZ16 - Pregled gradiv - Seznam vsebuje naloženo datoteko (200)",
       "event": [
@@ -1672,16 +2172,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Seznam vsebuje naloženo datoteko', function () {",
-              "    const id = Number(pm.collectionVariables.get('gradivoId'));",
-              "    const gradivo = pm.response.json().find(g => g.id === id);",
-              "    pm.expect(gradivo).to.exist;",
-              "    pm.expect(gradivo.ime).to.eql('testno-gradivo.txt');",
-              "    pm.expect(gradivo.velikost).to.be.above(0);",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Seznam vsebuje naloženo datoteko', function () { const id = Number(pm.collectionVariables.get('gradivoId')); const gradivo = pm.response.json().find(g => g.id === id); pm.expect(gradivo).to.exist; pm.expect(gradivo.ime).to.eql('testno-gradivo.txt'); pm.expect(gradivo.velikost).to.be.above(0); });"
             ]
           }
         }
@@ -1691,8 +2183,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva"
+          ]
         }
       }
     },
@@ -1704,12 +2200,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Prenesena datoteka ima enako vsebino kot naložena', function () {",
-              "    pm.expect(pm.response.text()).to.include('Testno gradivo za funkcionalne teste.');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Prenesena datoteka ima enako vsebino kot naložena', function () { pm.expect(pm.response.text()).to.include('Testno gradivo za funkcionalne teste.'); });"
             ]
           }
         }
@@ -1719,8 +2211,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva", "{{gradivoId}}"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva",
+            "{{gradivoId}}"
+          ]
         }
       }
     },
@@ -1732,9 +2229,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za neobstoječe gradivo', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
+              "pm.test('Status je 404 za neobstoječe gradivo', function () { pm.response.to.have.status(404); });"
             ]
           }
         }
@@ -1744,8 +2239,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva/999999",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva", "999999"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva",
+            "999999"
+          ]
         }
       }
     },
@@ -1757,9 +2257,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });"
             ]
           }
         }
@@ -1769,8 +2267,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva", "{{gradivoId}}"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva",
+            "{{gradivoId}}"
+          ]
         }
       }
     },
@@ -1782,9 +2285,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 404 za že izbrisano gradivo', function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
+              "pm.test('Status je 404 za že izbrisano gradivo', function () { pm.response.to.have.status(404); });"
             ]
           }
         }
@@ -1794,8 +2295,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva/{{gradivoId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva", "{{gradivoId}}"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva",
+            "{{gradivoId}}"
+          ]
         }
       }
     },
@@ -1807,12 +2313,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor potrjuje odjavo', function () {",
-              "    pm.expect(pm.response.text()).to.include('Odjavljen');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor potrjuje odjavo', function () { pm.expect(pm.response.text()).to.include('Odjavljen'); });"
             ]
           }
         }
@@ -1839,9 +2341,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 po odjavi', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 po odjavi', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -1868,9 +2368,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -1878,7 +2376,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -1886,8 +2387,12 @@
         },
         "url": {
           "raw": "{{baseUrl}}/kosarica",
-          "host": ["{{baseUrl}}"],
-          "path": ["kosarica"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kosarica"
+          ]
         }
       }
     },
@@ -1899,9 +2404,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -1911,8 +2414,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/kosarica",
-          "host": ["{{baseUrl}}"],
-          "path": ["kosarica"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "kosarica"
+          ]
         }
       }
     },
@@ -1924,9 +2431,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -1936,8 +2441,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/narocilo",
-          "host": ["{{baseUrl}}"],
-          "path": ["narocilo"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "narocilo"
+          ]
         }
       }
     },
@@ -1949,9 +2458,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -1961,8 +2468,14 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/narocilo/1/preklic",
-          "host": ["{{baseUrl}}"],
-          "path": ["narocilo", "1", "preklic"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "narocilo",
+            "1",
+            "preklic"
+          ]
         }
       }
     },
@@ -1974,9 +2487,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -1986,8 +2497,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}"
+          ]
         }
       }
     },
@@ -1999,9 +2515,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2009,7 +2523,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -2017,8 +2534,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}/ocena",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}", "ocena"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "ocena"
+          ]
         }
       }
     },
@@ -2030,9 +2553,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2040,7 +2561,10 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -2048,8 +2572,14 @@
         },
         "url": {
           "raw": "{{baseUrl}}/knjige/{{bookId}}/komentarji",
-          "host": ["{{baseUrl}}"],
-          "path": ["knjige", "{{bookId}}", "komentarji"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "komentarji"
+          ]
         }
       }
     },
@@ -2061,9 +2591,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2071,7 +2599,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -2079,8 +2610,13 @@
         },
         "url": {
           "raw": "{{baseUrl}}/komentarji/1",
-          "host": ["{{baseUrl}}"],
-          "path": ["komentarji", "1"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "komentarji",
+            "1"
+          ]
         }
       }
     },
@@ -2092,9 +2628,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2104,8 +2638,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/komentarji/1",
-          "host": ["{{baseUrl}}"],
-          "path": ["komentarji", "1"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "komentarji",
+            "1"
+          ]
         }
       }
     },
@@ -2117,9 +2656,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2130,13 +2667,21 @@
         "body": {
           "mode": "formdata",
           "formdata": [
-            { "key": "datoteka", "type": "file", "src": "tests/postman/testno-gradivo.txt" }
+            {
+              "key": "datoteka",
+              "type": "file",
+              "src": "tests/postman/testno-gradivo.txt"
+            }
           ]
         },
         "url": {
           "raw": "{{baseUrl}}/gradiva",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva"
+          ]
         }
       }
     },
@@ -2148,9 +2693,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2160,8 +2703,12 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva"
+          ]
         }
       }
     },
@@ -2173,9 +2720,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2185,8 +2730,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva/1",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva", "1"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva",
+            "1"
+          ]
         }
       }
     },
@@ -2198,9 +2748,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 401 brez prijave', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
             ]
           }
         }
@@ -2210,8 +2758,279 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/gradiva/1",
-          "host": ["{{baseUrl}}"],
-          "path": ["gradiva", "1"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "gradiva",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ21 - Vračilo izposoje - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/izposoje/1/vrni",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "izposoje",
+            "1",
+            "vrni"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ22 - Rezervacija knjige - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/{{bookId}}/rezervacija",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "{{bookId}}",
+            "rezervacija"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ22 - Pregled rezervacij - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/rezervacije",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rezervacije"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ26 - Pregled seznama prebranih - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/seznam-prebrano",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "seznam-prebrano"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ27 - Priporočila knjig - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/knjige/priporocila",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "knjige",
+            "priporocila"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ28 - Pregled oddanih knjig v odkup - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/odkup-knjig",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odkup-knjig"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ28 - Oddaja svoje knjige v odkup - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"naslov\": \"Stara knjiga\",\n  \"avtor\": \"Avtor\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/odkup-knjig",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "odkup-knjig"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ29 - Pregled nastavitev obvestil - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nastavitve-obvestil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nastavitve-obvestil"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UZ29 - Shranjevanje nastavitev obvestil - Brez prijave (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status je 401 brez prijave', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"opomnikRoka\": true,\n  \"priporocila\": true,\n  \"rezervacije\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/nastavitve-obvestil",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nastavitve-obvestil"
+          ]
         }
       }
     },
@@ -2223,12 +3042,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Odgovor potrjuje spremembo gesla', function () {",
-              "    pm.expect(pm.response.text()).to.include('Geslo spremenjeno');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Odgovor potrjuje spremembo gesla', function () { pm.expect(pm.response.text()).to.include('Geslo spremenjeno'); });"
             ]
           }
         }
@@ -2264,9 +3079,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 za neobstoječega uporabnika', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 za neobstoječega uporabnika', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -2302,9 +3115,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });"
             ]
           }
         }
@@ -2340,9 +3151,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 400 pri napačnem geslu', function () {",
-              "    pm.response.to.have.status(400);",
-              "});"
+              "pm.test('Status je 400 pri napačnem geslu', function () { pm.response.to.have.status(400); });"
             ]
           }
         }
@@ -2378,12 +3187,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Status je 200', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Račun je izbrisan', function () {",
-              "    pm.expect(pm.response.text()).to.include('Račun izbrisan');",
-              "});"
+              "pm.test('Status je 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Račun je izbrisan', function () { pm.expect(pm.response.text()).to.include('Račun izbrisan'); });"
             ]
           }
         }
